@@ -1,0 +1,177 @@
+ .DrawDomTree_Selected {
+ 	border:2px solid red;
+ 	/* background-color: gray; 
+ 	box-shadow: 5px 5px 5px #888888;
+ 	*/
+ }
+
+/*
+ * Everything under #DrawDomTree_Wrapper
+ */
+ 
+#DrawDomTree_Wrapper {
+	fint-family: Verdana;
+	font-size:12px;
+	height:92%;
+}
+
+#DrawDomTree_Wrapper div {
+	padding: 0;
+	border: 0;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body {
+	border: inset 3px silver;
+	width:70%;
+	height: 100%;
+	float:left;
+	overflow: auto;
+	color: blue;	
+} 
+
+#DrawDomTree_Wrapper #DrawDomTree_styles {
+	border: inset 3px silver;
+	width:29%;
+	height:100%;
+	float:right;
+	overflow: auto;	
+	color: blue;
+} 
+
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper {
+ 	border-left:1px dotted silver;
+ 	padding: 1px 15px 0 15px;	
+ 	
+ }
+ 
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title {
+ 	/* color: blue; */
+ 	cursor: pointer;
+ }
+ 
+ 
+#DrawDomTree_Wrapper #DrawDomTree_body .selected_tag_title {
+	background: blue;
+	color: white;
+}
+ 
+ 
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_body {
+ 	display:none;
+ }
+ 
+ 
+ 
+ /*
+  * expand collapse
+  */
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_expand {
+	display: block;
+}
+
+/*
+ *
+ */
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_highlighted {
+	border:1px solid red;
+}
+
+
+/*
+ * DrawDomTree_body
+ */
+#DrawDomTree_Wrapper #DrawDomTree_body {
+	
+}
+
+
+/*
+ * DrawDomTree_styles
+ */
+#DrawDomTree_Wrapper #DrawDomTree_styles {
+	
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles {
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row {
+	clear:both;
+}
+	
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_name {
+	float: left;
+	width: 220px;
+	color: green;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_val {
+	float: right;	
+	width: 120px;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_parent {
+	background:silver;
+	border: 3px outset silver;
+}
+
+/**
+ **************************************
+ * DOM Tree Window
+ **************************************
+ */
+
+
+#DrawDomTree_Wrapper ul {
+    list-style: none outside none;
+    margin: 0;
+    padding: 0;    
+}
+
+
+#DrawDomTree_wrapper li {
+	float: left;
+	border: 1px solid red;
+}
+
+#DrawDomTree_inspector {	
+    width: 100%;
+    height: 100%;
+    display: flex;
+}
+
+#DrawDomTree_inspector div.left, div.right {
+    outline: solid 1px #ccc;
+    overflow: auto;
+}
+
+#DrawDomTree_inspector #DrawDomTree_body {
+    resize: horizontal;
+}
+
+#DrawDomTree_inspector #DrawDomTree_styles {
+    flex: 1 1 0;
+}
+
+/* The menus */
+#DrawDomTree_Wrapper .left_menu {
+	float: left;
+}
+
+#DrawDomTree_Wrapper .right_menu {
+	float: right;
+}
+
+
+/**
+ **************************************
+ * CSS Window
+ **************************************
+ */
+
+
+#DrawDomTree_styles .rowEditable {
+	background-color: blue;
+	color: white;
+}

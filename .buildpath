@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<buildpath>
+	<buildpathentry kind="src" path="src/production/proxy"/>
+	<buildpathentry kind="src" path="versions/production-03-09-2015/proxy"/>
+	<buildpathentry kind="lib" path="src/dev/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="src/production/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="src/release/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="versions/production-03-09-2015/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="versions/production-4-2014-04-24/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="versions/production-5/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="versions/production-6/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="lib" path="versions/production-7/node_modules/socket.io/node_modules/socket.io-client/lib/vendor/web-socket-js/WebSocketMainInsecure.zip"/>
+	<buildpathentry kind="con" path="org.eclipse.php.core.LANGUAGE"/>
+</buildpath>

@@ -1,0 +1,41 @@
+#Far_JS_Light_Console {
+	border: 2px solid red;
+	position: absolute;
+	background: silver;
+	width: 100%;
+	position: absolute;
+	/* top: -72px; */
+	top: -1px;
+}
+
+#Far_JS_Light_Console #Far_JS_Light_Console_editBox {
+	border:1px solid blue;
+
+	background: white;
+}
+
+#Far_JS_Light_Console #Far_JS_Light_Console_Box {
+	border:1px solid green;
+  	height: 60px;
+    overflow: auto;
+}
+
+#Far_JS_Light_Console .Far_JS_Light_Console_anchor {
+	border:1px solid red;
+	position: relative;
+	background: silver;
+	top: 25px;
+	width:30px;
+}
+
+.Far_JS_small {
+	-moz-transform: scale(0);
+	-webkit-transform: scale(0);
+	-o-transform: scale(0);
+
+	-webkit-transition: all 1.6s;
+	-moz-transition: all 1.6s;
+	-o-transition: all 1.6s;
+	-ms-transition: all 1.6s;
+	top:-100px;
+}

@@ -1,0 +1,35 @@
+info: socket.io started
+debug: served static content /socket.io.js
+debug: client authorized
+info: handshake authorized Z2gvyDRGyBvhmo5PEFfl
+debug: setting request GET /socket.io/1/websocket/Z2gvyDRGyBvhmo5PEFfl
+debug: set heartbeat interval for client Z2gvyDRGyBvhmo5PEFfl
+debug: client authorized for 
+debug: websocket writing 1::
+debug: websocket writing 5:::{"name":"message_to_client","args":[{"from":"server","to":"Z2gvyDRGyBvhmo5PEFfl","type":"server_send_sosket_id","message":"Z2gvyDRGyBvhmo5PEFfl"}]}
+info: transport end (undefined)
+debug: set close timeout for client Z2gvyDRGyBvhmo5PEFfl
+debug: cleared close timeout for client Z2gvyDRGyBvhmo5PEFfl
+debug: cleared heartbeat interval for client Z2gvyDRGyBvhmo5PEFfl
+debug: discarding transport
+debug: served static content /socket.io.js
+debug: client authorized
+info: handshake authorized LiaH6fcSoLqf6y11EFfm
+debug: setting request GET /socket.io/1/websocket/LiaH6fcSoLqf6y11EFfm
+debug: set heartbeat interval for client LiaH6fcSoLqf6y11EFfm
+debug: client authorized for 
+debug: websocket writing 1::
+debug: websocket writing 5:::{"name":"message_to_client","args":[{"from":"server","to":"LiaH6fcSoLqf6y11EFfm","type":"server_send_sosket_id","message":"LiaH6fcSoLqf6y11EFfm"}]}
+debug: emitting heartbeat for client LiaH6fcSoLqf6y11EFfm
+debug: websocket writing 2::
+debug: set heartbeat timeout for client LiaH6fcSoLqf6y11EFfm
+debug: got heartbeat packet
+debug: cleared heartbeat timeout for client LiaH6fcSoLqf6y11EFfm
+debug: set heartbeat interval for client LiaH6fcSoLqf6y11EFfm
+debug: client authorized
+info: handshake authorized UN0ZHa1laHrLD4c5EFfn
+debug: setting request GET /socket.io/1/websocket/UN0ZHa1laHrLD4c5EFfn
+debug: set heartbeat interval for client UN0ZHa1laHrLD4c5EFfn
+debug: client authorized for 
+debug: websocket writing 1::
+debug: websocket writing 5:::{"name":"message_to_client","args":[{"from":"server","to":"UN0ZHa1laHrLD4c5EFfn","type":"server_send_sosket_id","message":"UN0ZHa1laHrLD4c5EFfn"}]}

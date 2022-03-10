@@ -1,0 +1,82 @@
+---------------------------------------------------------------------------------------------------------------	
+CONSOLE
+---------------------------------------------------------------------------------------------------------------
+* Returning console dom inner tag
+	var r = drawDomTree.traverseDOMTreeObject(drawDomTree._DOMTreeObject, 'return_tag_inner_html', 10);
+	alert(r);
+	
+	
+---------------------------------------------------------------------------------------------------------------	
+CLIENT	
+---------------------------------------------------------------------------------------------------------------	
+* Return DOM tree
+
+farJS.drawDomTree._count = 0;
+var r = farJS.drawDomTree.traverse($("body"), 0);
+
+console.log(r);
+
+
+
+* Tests
+farJS.drawDomTree._count = 0;
+
+farJS.drawDomTree._count = 0;
+farJS.drawDomTree._traverseFoundTag = null;
+var r = farJS.drawDomTree.traverse( $("body"), 10 );
+//var r = farJS.drawDomTree._traverseFoundTag;
+
+
+//var r = farJS.drawDomTree.traverse($('body'), 0);
+
+
+
+//var r = farJS.drawDomTree.getTagHolderForElementIndex(4);
+
+console.log(r);
+
+
+
+
+* Traverse the DOM tree
+	this._traverseResult = null; 
+	this.traverse = function(element, invoked_func, tagIndex){
+		var self = this;
+		var result = {};
+		
+		$(element).children().each(function(i,e){
+	    	var el = $(e);
+	    	if($(e).attr('id') != 'DrawDomTree_Wrapper')
+	    	{	    		
+	    		var index = self._count ++;	
+
+	    		var sub_result = self.traverse($(e), invoked_func, tagIndex);
+	    		if(index >= tagIndex) {
+	    			console.log("!!! >" +  self._count + " , " + tagIndex);
+		    		result[index] = {'index'	 : index, 
+		    						 'tag_data'  : self.tagToObject(el), 
+		    						 'inner_tags': sub_result};		    		
+		    		return false;
+	    		}
+
+	    	}
+		});
+
+		
+		return result;
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	

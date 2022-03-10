@@ -1,0 +1,13 @@
+1. The text inside the body is missing.
+	example:
+		<body>	
+			<div>123</div>
+			456
+		</body>
+		
+	result: '456' is not apiaring in the console
+	
+	
+2. Text before and after a tag apears always before the tag. 
+	example:
+		<div id="div1"> Before: <div>123</div>	After  </div>	

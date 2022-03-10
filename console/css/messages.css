@@ -1,0 +1,29 @@
+#msglog .msg_server_notification {
+	color: green;
+}
+
+#msglog .msg_server_send_sosket_id {
+	color: green;	
+}
+
+
+#msglog  .msg_message_to_console {
+	color: green;
+}
+
+#msglog  .msg_handshake_confirmed {
+	color: green;
+	font-weight: bold;
+}
+
+#msglog .msg_console_log {
+	color: blue;
+}
+
+#msglog .msg_runtime_jserror {
+	color: red;
+}
+
+#msglog .msg_console_command {
+	color: silver;
+}

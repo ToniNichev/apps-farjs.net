@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+    <head>    
+        <script type="text/javascript">
+	     	// Config parameters
+	        var FarJS_Config = {};
+
+	        FarJS_Config.baseURL = 'farjs.net';
+	        FarJS_Config.domain = '';
+
+	        //FarJS_Config.baseURL = 'sandbox.localhost.com';
+			//FarJS_Config.domain = 'sandbox.localhost1.com/Projects/FarJS/src/dev';
+			// ===================================================================
+			document.write('<script src="//' + FarJS_Config.baseURL + ':1337/socket.io/socket.io.js"><\/script>');
+        </script>
+
+		<script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script>
+		<script src="VCNavTabs.js"></script>
+		<script src="../shared/farjs_messages.js"></script>
+		<script src="../shared/dependencies/motleyscript/motleycolorize.js"></script>
+		<script src="drawDomTree_Console.js"></script>
+		<script src="console.js"></script>
+
+
+        <link href="css/global.css" rel="stylesheet" type="text/css" />
+		<link href="css/DrawDomTree.css" rel="stylesheet" type="text/css" />
+		<link href="css/components.css" rel="stylesheet" type="text/css" />
+        <link href="css/messages.css" rel="stylesheet" />
+        <link href="../shared/dependencies/motleyscript/motleyscript.css" rel="stylesheet" />
+
+		<title>Debugging JavaScript, HTML and CSS mobile console. FarJS v1.2</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Remotely debugging javascript CSS and html on mobile devices. 
+		FarJS is debugging console for any device that has no debugging console. Although it could be used to a desktop browsers as well, the main goal of the project is to present easy and convinient way to debug problems on a mobile or non-desktop devices.
+
+		Basically, FarJS is aiming to help mobile developers to get debugging capabilities close to firebug, or other browser debugging tools.">
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+		
+    </head>
+
+
+    <body>
+
+	<script>
+	  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+	  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+	  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+	  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+	  ga('create', 'UA-50394681-1', 'farjs.net');
+	  ga('send', 'pageview');
+
+	</script>
+
+
+		<div id="wrapper">
+		    <!--  ####################################### -->
+		    <!--  Top Section 							  -->
+		    <!--  ####################################### -->
+		    <div id="top">
+				<ul class="VCNavTabs">
+					<li class="active">
+						<a href="#">JavaSript Console</a>																
+					</li>
+					<li>
+						<a href="#">HTML Elements</a>
+					</li>
+					<li>
+						<a href="#">Events</a>
+					</li>
+					<li>
+						<a href="#">Generated Source Code</a>
+					</li>
+					<li>
+						<a href="#">About</a>
+					</li>
+				</ul>
+		    </div>
+
+		    <!--  ####################################### -->
+		    <!--  Middle Section 						  -->
+		    <!--  ####################################### -->
+		    <div id="middle">
+		    	<!--  #################      JS console      ###################### -->
+				<div id="js_console">
+			    	<div id="input_area">
+
+						<ul>
+							<li><a class="btn" href="#" onclick="passPrase()">Passphrase</a></li>
+							<li><a class="btn" href="#" onclick="clearConsole()" title="Clear console output.">clear</a></li>																				
+						</ul>
+						
+						<a href="#" class="tooltip">
+							<img src="http://farjs.net/console/assets/help.gif">
+							<span>
+								<img class="callout" src="http://farjs.net/console/assets/help.gif">
+						        <strong>`Passphrase` button</strong><br>
+						        
+						        <p><i>Passphrase button inserts system command to Farjs allowing you to pair remove-debugged device with FarJS console.</i></p> 
+								
+								<p><i>Steps to pair the remote-debugged device:</i></p>
+								- Open farjs.net on the remote-debugged device (like iphone)<br>
+								- Select `quick start using debug proxy`.<br>
+								- On the next screen add the url of the site that you want to debug (i.e. www.cnn.com)<br>
+								- When prompted, choose some unique passphrase that will be less likelly to be used from other users (i.e. 17383945).<br>
+								- When you see message box "Connected!" add the passphrase here and click `send`.<br>
+								- If evrything works fine, you will see a message in the console confirming the connection which looks like this: `FarJS: Handshake successfull with client id : XXXXXX`.<br>
+								- At this point you are ready to start debugging
+						        <br>
+						        <br>
+						        <strong>How to debug:</strong><br>
+						        - You could execute any JavaScript code to the remove-debugged device by simply typing in in the console below, and click `send`<br>
+						        - For example you could type `alert('Test')` and after clicking `Send` you will see alert box saying `test` on the remove-debugged device.
+						        </span>
+						
+						</a>							
+						
+						
+						<div class="clear"></div>
+
+						<div class="right">
+							<button type="button" class="btn" id="btn_send_msg"  onclick="sendMessage()">send</button>
+						</div>
+						<div class="left">
+							<textarea id="message_input">:passphrase </textarea>
+						</div>
+			    	</div>
+
+			    	<div id="msglog">
+			    		<p>
+			    			<b>Welcome to FarJS! The debugging JavaScript, HTML and CSS console. After connecting your device you could execute any JavaScrit command there.</b><br>
+			    			&nbsp;&nbsp;- Make sure that you opened Farjs on your mobile device first and you are connected with a passprase. Then, type the same passphrase in the input box above.<br>
+			    			&nbsp;&nbsp;- Use 'alt' + 'return' (MAC OS 'option' + 'return') the same way as the 'Send' button, to send commands to the console.<br>
+			    			&nbsp;&nbsp;- Use 'alt' + UpArrow/DownArrow (MAC OS 'option' + UpArrow/DownArrow) to move up or down in the buffer of sent commands.<br>
+			    			&nbsp;&nbsp;- If you don't know how to use FarJS, click the 'About' tab.
+			    		</p>
+			    	</div>
+			    </div>
+
+		    	<!--  ################# DOM inspector pannel ###################### -->
+			    <div id="dom_inspector">
+					<div id="DrawDomTree_Wrapper" class="DrawDomTree_unselectable">
+						<div class='left_menu'>
+							<ul>
+								<li><a class="btn" href="#" onclick="drawDomTree.requestRedrawDomTree();" title="Reload the DOM tree.">Reload</a></li>
+								<li><a class="btn" href="#" onclick="editTag()" title="Edit selected tags HTML.">Edit</a></li>
+							</ul>
+							
+							<a href="#" class="tooltip">
+								<img src="http://farjs.net/console/assets/help.gif">
+								<span>
+									<img class="callout" src="http://farjs.net/console/assets/help.gif">
+							        <strong>Editing HTML layout</strong><br>
+							        
+							        <p><i>Once your remote-debugging device is connected you could debug the same way as in Firebug or chrome dev tool.</i></p> 
+									
+									- You could click twice to expand the DOM tree.<br>
+									- Use `edit` button on the left to edit the HTML in the selected DOM object.<br>
+									- Click on the CSS styles on the right to edit them, or on the `+` on the right to add a new style.<br>
+							        </span>
+							
+							</a>								
+						</div>
+						<div class='right_menu'>
+							<ul>
+								<li><a class="btn" href="#" onclick="addCSSProperty()" title="Add CSS property to selected tag.">+</a></li>
+								<li><a class="btn" href="#">A</a></li>
+							</ul>
+						</div>
+
+						<div class="clear"></div>
+						<div id="DrawDomTree_inspector">
+							<div id="DrawDomTree_body">Connect your mobile device and the HTML Elements will appear here. If you already connected the device, wait a few moments to load the DOM tree.</div>
+							<div id="DrawDomTree_styles"></div>
+						</div>
+					</div>
+			    </div>
+
+		    	<!--  ################# Events inspector pannel ###################### -->
+			    <div id="events_inspector">
+			    	Not implemented yet!
+				</div>
+
+		    	<!--  ################# Generated Source Code inspector pannel ###################### -->
+			    <div id="sourceCode_inspector">
+			    	<div id='sourceCode_inspector_field'>
+			    		Once connected to the remote-debugging device, you will see generated source code here.
+			    	</div>
+				</div>
+
+
+		    	<!--  ################# About inspector pannel ###################### -->
+			    <div id="about_pannel">
+			    	<div class="about_text">
+				    	<h1>FarJS Pre-Alpha V 1.0</h1>
+				    	<p>
+				    		Hello mobile developers!<br>
+				    		I know that there are a lot of native ways to do mobile debugging, but sometime we need to quickly check something, or alter CSS or fix JS error, and in that case using farJS is the fastest way.
+				    	<p>
+				    		FarJS is debugging console, that is aiming to help mobile developers to get debugging capabilities close to Firebug, or other browser debugging tools.
+				    	</p>
+						<ul>
+							<br>
+							<li style="color:green"><span style="font-size: 16px">Quick start using web based proxy!</span> Note that since the site will be executed from farjs.net cross-domain issues might appear. For full functionality see "Using debug bookmarklet section"</li>
+							<br>
+							<p>
+								<br>
+								
+								<b>Step 1:</b> Open http://www.farjs.net and select "Quick Start Using Debug Proxy". Add site that you want to debug into the url bar and click "GO".
+								<br><br>								
+								<b>Step 2:</b> A warning alert box will notify that Farjs is loaded and will explain that this is only debug console and not the real site. Click OK and wait for the second box asking you for a passphrase. Enter your passphrase (something unique) and click OK on the next alert box that tells that Farjs is connected.
+								<br><br>
+								<b>Step 3:</b> In desktop's browser open the console at http://farjs.net/console (or open http://farjs.net and select 'The Console') , put your passcode and have a happy debugging ! In the JS tab for example you could type: alert('test') and you will see the result in the debugged device.
+								<br>
+								<br>
+								<br>
+							</p>
+
+							<li>Frequently asked questions:</li>
+							<br>
+							<p>
+								- <b>Q</b>:Does FarJS work on native applications with web view?
+								<br>
+								- <b>A</b>:Yes, you could use FarJS to debug a webview inside a native app.
+							</p>
+							<p>
+								- <b>Q</b>:Does this working on android devices?
+								<br>
+								- <b>A</b>:Yes, FarJS was tested on HTC one, although the way of adding the bookmarklet is slightly different, the functionality is the same.
+							</p>
+							<p>
+								- <b>Q</b>:Does the console work on IE ?
+								<br>
+								- <b>A</b>:The console is not supported on IE &lt; 9
+							</p>
+
+							<li>Using debug bookmarklet:</li>
+							<br>
+							<p>
+								- In order to use FarJS, its JavaScript library should be inserted in the site that is going to be debugged, usually on a mobile device.
+								The easiest way to do that (if you don't have access to site's source code) is by using FarJS bookmarklet.
+								<br>
+								<br>
+								There are various ways to add bookmarklets, on different devices. The easiest way if the device supports it is just to drag the "FarJS Injector" link to your bookmarklets, as it's been done in desktop browsers like Firefox and Chrome.
+								<br>
+								<br>
+								Unfortunately most of the mobile devices including the iPhone don't support this, so we have to go through a few extra steps in order to add the bookmarklet to the bookmarks menu.
+								<br>
+								<br>
+								For more information of how to add bookmarklets on a specific device, you could google 'adding bookmarklets on htc one' for example.
+								The steps below explain how to do that on iPhone/iPad.
+								<br>
+								<br>
+								<br>
+								1. On the device that will be debugged, navigate to http://farjs.net and click on "The bookmarklet" button.
+								<br>
+								<br>
+								2. Add this site to your bookmarks.
+								<br>
+								<br>
+								3. Copy the entire text inside "Bookmarklet code" as it is shown in the picture below.
+								<br>
+								<img src="assets/1.jpg">
+								<br>
+								<br>
+								4. In the device's bookmarks menu click 'Edit' and navigate to the newly created bookmark from step 2 and click on it.
+								<br>
+								<img src="assets/2.jpg">
+								<br>
+								<br>
+								5. The bookmark url will contain "http://farjs.net". click to edit it.
+								<br>
+								<img src="assets/3.jpg">
+								<br>
+								6. Delete "http://farjs.net" and paste the code that you copied in step 3 and you just created FarJS bookmarklet.
+								<br>
+								<img src="assets/4.jpg">
+								<br>
+								<br>
+								<br>
+								7. Start using FarJS for debugging.
+								<br>
+								<br>
+								- Navigate to the websithe that you want to debug, open the bookmarks and select 'FarJS'
+								<br>
+								<br>
+								- A pop-up window will appear asking for passphrase. The passphrase is used to establish connection
+								between the debugged device and the console. Make sure that you really selected SOMETHING UNIQUE as a passphrase,
+								otherwise it might collide with other people's passprases. Simply said: someone else could establish connection with your device
+								and your connection between the device and the console will be terminated. So if you want stable connection, please don't use something simple like '123' :)
+								<br>
+								<br>
+								- Once you entered the passphrase, an alert box will show up informing you that the device is connected.
+								<br>
+								<br>
+								- On the desktop browser navigate to http://frjs.com and select "The console" and enter the same passprase to establish connection.
+								<br>
+							</p>
+						</ul>
+					</div>
+				</div>
+
+
+		    </div>
+
+		    <!--  ####################################### -->
+		    <!--  Bottom Section 						  -->
+		    <!--  ####################################### -->
+		    <div id="bottom"><div><a href='www.farjs.net'>http://www.farjs.net</a> The debugging JavaScript, CSS and HTML console | <a href="mailto:toni.nichev@gmail.com">toni.nichev@gmail.com</a></div></div>
+		</div>
+
+		<div>
+		    <!--  ####################################### -->
+		    <!--  Fly Box 								  -->
+		    <!--  ####################################### -->
+
+			<div id="fly_box" class='boxes fly_box'>
+			</div>
+
+		    <!--  ####################################### -->
+		    <!--  Big Box 								  -->
+		    <!--  ####################################### -->
+
+			<div id="big_box" class='boxes big_box'>
+			</div>
+		</div>
+    </body>
+</html>

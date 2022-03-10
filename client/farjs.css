@@ -1,0 +1,6 @@
+
+.DrawDomTree_Selected {
+	border:2px solid red;
+	/* background-color: gray; */
+	box-shadow: 5px 5px 5px #888888;
+}

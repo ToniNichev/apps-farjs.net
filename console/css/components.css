@@ -1,0 +1,198 @@
+/* Fly boxes */
+
+.boxes {
+	background-color: #F5F5F5;
+	border: 1px solid #E3E3E3;
+	border-radius: 4px 4px 4px 4px;
+	box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05) inset;
+	margin-bottom: 20px;
+	min-height: 20px;
+	padding: 15px;
+	position: absolute;
+	margin: -100px 0 0 -200px;
+	top: 50%;
+	left: 50%;
+	border:1px solid black;
+}
+
+/* fly box */
+
+.fly_box {
+	width: 150px;
+	-moz-transform: scale(0.1);
+	-webkit-transform: scale(0.1);
+	-o-transform: scale(0.1);
+
+	-webkit-transition: all 0.6s;
+	-moz-transition: all 0.6s;
+	-o-transition: all 0.6s;
+	-ms-transition: all 0.6s;
+}
+
+.fly_box-zoomed {
+
+
+	-webkit-transition: all 0.6s;
+	-moz-transition: all 0.6s;
+	-o-transition: all 0.6s;
+	-ms-transition: all 0.6s;
+
+	-moz-transform: scale(1);
+	-webkit-transform: scale(1);
+	-o-transform: scale(1);
+	line-height: 30px;
+	width: 150px;
+}
+
+
+
+/* Big box */
+
+.big_box {
+	-moz-transform: scale(0.1);
+	-webkit-transform: scale(0.1);
+	-o-transform: scale(0.1);
+
+	-webkit-transition: all 0.6s;
+	-moz-transition: all 0.6s;
+	-o-transition: all 0.6s;
+	-ms-transition: all 0.6s;
+
+	left: 150px;
+    margin: 0;
+    min-height: 20px;
+    padding: 15px;
+    position: absolute;
+    right: 150px;
+    top: 150px;
+    bottom: 50px;
+}
+
+.big_box-zoomed {
+	-webkit-transition: all 0.6s;
+	-moz-transition: all 0.6s;
+	-o-transition: all 0.6s;
+	-ms-transition: all 0.6s;
+
+	-moz-transform: scale(1);
+	-webkit-transform: scale(1);
+	-o-transform: scale(1);
+	line-height: 30px;
+
+    background-color: #F5F5F5;
+    border: 1px solid #000000;
+    border-radius: 4px;
+
+    top: 50px;
+    bottom: 50px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05) inset;
+
+	left: 150px;
+    margin: 0;
+    min-height: 20px;
+    padding: 15px;
+    position: absolute;
+    right: 150px;
+}
+
+.big_box_txt_area {
+    border: 1px solid silver;
+    bottom: 50px;
+    left: 20px;
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    overflow: auto;
+    line-height: 18px;
+}
+
+.big_box_buttons {
+    bottom: 5px;
+    position: absolute;
+}
+
+/*
+ * --== BUTTONS ==--
+ */
+
+.btn {
+-moz-border-bottom-colors: none;
+    -moz-border-left-colors: none;
+    -moz-border-right-colors: none;
+    -moz-border-top-colors: none;
+    background-color: #F5F5F5;
+    background-image: linear-gradient(to bottom, #FFFFFF, #E6E6E6);
+    background-repeat: repeat-x;
+    border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) #B3B3B3;
+    border-image: none;
+    border-radius: 4px;
+    color: #333333;
+    cursor: pointer;
+	font-size: 12px;
+    line-height: 20px;
+}
+
+.btn:hover {
+	background-color: #E6E6E6;
+    background-position: 0 -15px;
+	transition: background-position 0.1s linear 0s;
+}
+
+
+
+/* Tooltip */
+
+
+.tooltip {
+    position: absolute;
+    z-index: 1030;
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0;
+    filter: alpha(opacity=0);
+    visibility: visible;
+}
+
+.tooltip {
+    opacity: 1.0;
+    filter: alpha(opacity=100);
+    display: inline-block;
+    margin-left: 10px;
+}
+
+a:hover, a:active {
+    outline: 0;
+}
+
+a:hover, a:focus {
+    color: #005580;
+    text-decoration: underline;
+}
+
+a.tooltip:hover span {
+    display: inline;
+    position: absolute;
+    color: #111;
+    border: 1px solid #DCA;
+    background: #fffAF0;
+}
+
+a.tooltip span {
+    z-index: 10;
+    display: none;
+    padding: 14px 20px;
+    margin-top: -30px;
+    margin-left: 28px;
+    width: 240px;
+    line-height: 16px;
+}
+
+a.tooltip span {
+    border-radius: 4px;
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    -moz-box-shadow: 5px 5px 8px #CCC;
+    -webkit-box-shadow: 5px 5px 8px #CCC;
+    box-shadow: 5px 5px 8px #CCC;
+}
