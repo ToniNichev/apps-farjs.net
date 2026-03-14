@@ -78,8 +78,9 @@ function DrawDomTree_Client() {
 							// ##########################################
 							//
 							// ##########################################
-				    		var Obj = JSON.parse(message);
-				    		var sub_dom_obj = self.getObjectAtIndex(Obj.element_index);
+			    		var Obj;
+			    		try { Obj = JSON.parse(message); } catch(e) { console.error('Invalid JSON:', e); break; }
+			    		var sub_dom_obj = self.getObjectAtIndex(Obj.element_index);
 				    		// send the response
 				    		var responseMsg = {element_index : Obj.element_index, sub_dom_obj: sub_dom_obj};
 				    		responseMsg = JSON.stringify(responseMsg);
@@ -107,15 +108,16 @@ function DrawDomTree_Client() {
 							// ##########################################
 							//
 							// ##########################################
-				    		Obj = JSON.parse(message);
-				    		self.updateStyle(Obj.element_index, Obj.prop, Obj.val);
+			    		try { Obj = JSON.parse(message); } catch(e) { console.error('Invalid JSON:', e); break; }
+			    		self.updateStyle(Obj.element_index, Obj.prop, Obj.val);
 				    		break;
 				    	case 'dom_request_update_tag_outer_html':
 							// ##########################################
 							//
 							// ##########################################
-				    		var Obj = JSON.parse(message);
-				    		self.updateOuterTagHTML(Obj.element_index, Obj.val);
+			    		var Obj;
+			    		try { Obj = JSON.parse(message); } catch(e) { console.error('Invalid JSON:', e); break; }
+			    		self.updateOuterTagHTML(Obj.element_index, Obj.val);
 				    		// Update the tree object
 				    		self.buildObjectFromDOM();
 				    		// Get the new sub object at specified index
@@ -158,11 +160,10 @@ function DrawDomTree_Client() {
 		 * Runtime Error handler
 		 */
 		var gOldOnError = window.onerror;
-		// Override previous handler.
 		window.onerror = function myErrorHandler(errorMsg, url, lineNumber) {
 
-		  var errorMsg = errorMsg + "\nurl: " + url + "\nline: " + lineNumber;
-		  farjs_messages.msgToServer('runtime_jserror', errorMsg);
+		  var fullErrorMsg = errorMsg + "\nurl: " + url + "\nline: " + lineNumber;
+		  farjs_messages.msgToServer('runtime_jserror', fullErrorMsg);
 
 		  if (gOldOnError)
 		    // Call previous handler.
@@ -276,10 +277,9 @@ function DrawDomTree_Client() {
      *
      */
     this._getObjectAtIndex = function (obj, selIndex) {
-        // sets result to [null - no object, true - means continue traversing]
         var result = [null, true];
         if(obj == null)
-            return '';
+            return result;
         for(var tagIndex in obj) {
             var tag_index = tagIndex;
             var tag_name = obj[tagIndex]['tag_name'];
@@ -344,26 +344,6 @@ function DrawDomTree_Client() {
 	}
 
 
-	this._getDOMObjectFromIndex_bkp = function(element, selIndex){
-		var self = this;
-
-		$(element).children().each(function(i,e){
-	    	var el = $(e);
-	    	if($(e).attr('id') != 'DrawDomTree_Wrapper')
-	    	{
-	    		if(self._getDOMObjectFromIndex_count == selIndex) {
-                    self._selectedDOMObjectFromIndex = el;
-                    return false;
-	    		}
-	    		self._getDOMObjectFromIndex_count ++;
-
-	    		var result = self._getDOMObjectFromIndex(el, selIndex);
-	    		if(result == false  || self._selectedDOMObjectFromIndex != null)
-	    		 return false;
-	    	}
-		});
-
-	}
 
 
 
@@ -418,8 +398,8 @@ function DrawDomTree_Client() {
         var computed = {};
 
         for(var q = 0;q < styles.length;q++) {
-            cssProperty = styles[q];
-            cssValue = styles.getPropertyValue(cssProperty);
+            var cssProperty = styles[q];
+            var cssValue = styles.getPropertyValue(cssProperty);
             computed[cssProperty] = cssValue;
         }
 

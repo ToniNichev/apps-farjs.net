@@ -44,14 +44,20 @@ function DrawDomTree_Console() {
 							//message = 'FarJS: Established connection to the server with id: ' + message;
 							message = self.formatConsoleMessage('Established connection to the server with id: ' + message);
 							break;
-						case 'message_to_console':
-							// ##########################################
-							// message sent from client to the console
-							// ##########################################
-							//alert(message);
-							sendMessage(message);
-							message = self.formatConsoleMessage(message);
-							break;
+					case 'message_to_console':
+						// ##########################################
+						// message sent from client to the console
+						// ##########################################
+						self.remoteConnectionInstance.sysCommand(message);
+						message = self.formatConsoleMessage(message);
+						break;
+
+					case 'pairing_error':
+						// ##########################################
+						// pairing failed - passphrase not found
+						// ##########################################
+						message = self.formatConsoleMessage('Pairing failed: ' + message);
+						break;
 
 						case 'dom_sending_generated_source_code':
 							// ##########################################
@@ -107,9 +113,10 @@ function DrawDomTree_Console() {
 							// ##########################################
 							// refresh a portion of the DOM tree
 							// ##########################################
-				    		var Obj = JSON.parse(message);
-				    		var elementIndex = Obj.element_index;
-				    		var sub_dom_obj = Obj.sub_dom_obj;
+			    		var Obj;
+			    		try { Obj = JSON.parse(message); } catch(e) { console.error('Invalid JSON in sub_dom_tree:', e); break; }
+			    		var elementIndex = Obj.element_index;
+			    		var sub_dom_obj = Obj.sub_dom_obj;
 							drawDomTree.setObjectAtIndex(elementIndex, sub_dom_obj);
 							// re-draw the console tree
 							var resultHTML = drawDomTree.traverseDOMTreeObject(drawDomTree._DOMTreeObject, 'return_console_tree', 0)[0];
@@ -132,12 +139,11 @@ function DrawDomTree_Console() {
 							drawDomTree._responceCSS(message);
 							message = '';
 							break;
-						case 'dom_sending_sub_tree_object':
-							// ##########################################
-							// Sending Sub-Tree object
-							// ##########################################
-							console.log(message);
-							self.tmp = message;
+					case 'dom_sending_sub_tree_object':
+						// ##########################################
+						// Sending Sub-Tree object
+						// ##########################################
+						self.tmp = message;
 							break;
 					}
 
@@ -184,7 +190,7 @@ function DrawDomTree_Console() {
 	 */
 	this.requestRedrawSubDomTree = function(tagIndex) {
 		var msg = {element_index : tagIndex};
-		msgText = JSON.stringify(msg);
+		var msgText = JSON.stringify(msg);
 		this.remoteConnectionInstance.msgToServer('dom_request_send_sub_dom_tree_object', msgText);
 	}
 
@@ -219,10 +225,9 @@ function DrawDomTree_Console() {
 	 *
 	 */
 	this._getSetObjectAtIndex = function (obj, selIndex, SetObject) {
-	    // sets result to [null - no object, true - means continue traversing]
 	    var result = [null, true];
 	    if(obj == null)
-	        return '';
+	        return result;
 	    for(var tagIndex in obj) {
 	        var tag_index = tagIndex;
 	        var tag_inner_tag = obj[tagIndex]['inner_tags'];
@@ -265,7 +270,6 @@ function DrawDomTree_Console() {
      *
      * retrn []
      */
-	this.traverseDOMTreeObject
 	this.traverseDOMTreeObject = function(obj, mode, index) {
 		index = parseInt(index);
 	    if(obj == null)
@@ -548,8 +552,8 @@ function DrawDomTree_Console() {
 	 */
 	this.messageConsole_AddMessage = function(message) {
 		message = message.split("\n").join('<br/>');
-		var m = $('#msglog').html();
-		$('#msglog').html(m + '<br/>' + message);
+		var msgDiv = $('<div/>').html(message);
+		$('#msglog').append(msgDiv);
 		// scroll the div to the bottom
 		$('#msglog').scrollTop($('#msglog')[0].scrollHeight);
 	}
@@ -572,7 +576,6 @@ function DrawDomTree_Console() {
 	this.toggleSelected = function(consoleDiv, selected) {
 		var index = consoleDiv.attr('data-ddt_count');
 		var command = selected ? 'dom_select' : 'dom_deselect';
-		console.log(">>" + index);
 		// send command to the remote instance
 		this.remoteConnectionInstance.msgToServer(command, index);
 	}
@@ -600,7 +603,8 @@ function DrawDomTree_Console() {
 	 */
 	this._responceCSS = function(cssJSONText) {
 		var self = this;
-		cssObj = JSON.parse(cssJSONText);
+		var cssObj;
+		try { cssObj = JSON.parse(cssJSONText); } catch(e) { console.error('Invalid CSS JSON:', e); return; }
 
 		var htmlText = '';
 		for(var key in cssObj) {
@@ -664,7 +668,7 @@ function DrawDomTree_Console() {
 	 */
 	this.requestUpdateStyle = function(prop, val) {
 		var msg = {element_index : this.selectedElementIndex, prop: prop, val: val};
-		msgText = JSON.stringify(msg);
+		var msgText = JSON.stringify(msg);
 		this.remoteConnectionInstance.msgToServer('dom_request_update_style', msgText);
 		// print the css styles
 		this.toggleSelected($(this), false);
@@ -678,7 +682,7 @@ function DrawDomTree_Console() {
 	this.requestUpdateOuterTagHTML = function(tagIndex, newOuterTagHTML) {
 		newOuterTagHTML = newOuterTagHTML.replace(/\s{2,}/g, '');
 		var msg = {element_index : tagIndex, val: newOuterTagHTML};
-		msgText = JSON.stringify(msg);
+		var msgText = JSON.stringify(msg);
 		this.remoteConnectionInstance.msgToServer('dom_request_update_tag_outer_html', msgText);
 	}
 
@@ -697,7 +701,7 @@ function DrawDomTree_Console() {
 	    sel.addRange(range);
 	}
 
-	htmlDecode = function(input){
+	this.htmlDecode = function(input){
 		  var e = document.createElement('div');
 		  e.innerHTML = input;
 		  return e.childNodes[0].nodeValue;

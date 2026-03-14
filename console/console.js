@@ -53,7 +53,8 @@
             function sendMessage(msgText) {
             	var msg = msgText!=null ? msgText : document.getElementById("message_input").value;
                 $('#message_input').val('');
-                $('#msglog').html($('#msglog').html() + '</br><span class="msg_console_command">' + msg.split("\n").join('<br>') + '</span>');
+                var cmdSpan = $('<span class="msg_console_command"/>').text(msg);
+                $('#msglog').append($('<br>')).append(cmdSpan);
                 // scroll to the bottom
                 $('#msglog').scrollTop($('#msglog').prop('scrollHeight'));
                 // send the message to the client

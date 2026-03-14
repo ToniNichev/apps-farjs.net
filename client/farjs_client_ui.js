@@ -61,7 +61,7 @@ function Farjs_Client_Ui() {
 		    			//this.msgToServer('console_use_passphrase', msg_parts[1]);
 
 		    			FarJS_drawDomTree.sendPassphrase(msg_parts[1]);
-						window.setTimeout("$('#Far_JS_Light_Console').addClass('Far_JS_small')", 2000);
+						window.setTimeout(function() { $('#Far_JS_Light_Console').addClass('Far_JS_small'); }, 2000);
 
 		    			break;
 		    	}

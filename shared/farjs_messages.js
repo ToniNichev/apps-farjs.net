@@ -23,7 +23,7 @@ function farjs_messages() {
 
 	this.connect = function() {
 		var self = this;
-		this.socketio = io.connect(this.host + ":1337");
+		this.socketio = io.connect(this.host);
 
 		// server[msg] ==> client
 		// receiving message from the server
@@ -120,14 +120,6 @@ function farjs_messages() {
 }
 
 
-/**
- * ===============================
- * Instantiate farjs_messages
- * ===============================
- */
-
-this.farjs_messages = new farjs_messages();
-//farjs_messages = new farjs_messages();
-
-//farjs_messages.host =  FarJS_Config.domainOnly;
-farjs_messages.host =  FarJS_Config.baseURL;
+// Instantiate farjs_messages
+var farjs_messages = new farjs_messages();
+farjs_messages.host = FarJS_Config.baseURL;

@@ -18,9 +18,10 @@ var VCNavTabs = function(){};
 			
 			init: function(args) {
 				var self = this;
-				// setup the config parameters
 				for(var param in args) {
-					eval('this.' + param + ' = args.' + param + ';');
+					if(args.hasOwnProperty(param)) {
+						this[param] = args[param];
+					}
 				}		
 				// attach events
 				this.targetElement.find('li').each(function(i) {

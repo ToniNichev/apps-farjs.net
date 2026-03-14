@@ -22,7 +22,7 @@ var options = {
 };
 
 /**
- * HTTP Server
+ * HTTPS Server
  * serve the JS files
  */
 var app = https.createServer(options, function (request, response) {}).listen(1337);
@@ -32,6 +32,7 @@ var app = https.createServer(options, function (request, response) {}).listen(13
  * Open a socket to the clients
  */
 var io = require('socket.io').listen(app);
+console.log("Starting ...");
 
 io.sockets.on('connection', function(socket) {
 	clients[socket.id] = socket;
@@ -54,8 +55,12 @@ io.sockets.on('connection', function(socket) {
     			passphrases[message.passphrase] = from;
     			break;
     		case 'console_use_passphrase':
-    			data = {from: null, to: null, type: 'message_to_console', message: ':cnt ' + passphrases[message] };
-
+    			var clientId = passphrases[message];
+    			if (clientId && io.sockets.connected[clientId]) {
+    				data = {from: null, to: null, type: 'message_to_console', message: ':cnt ' + clientId };
+    			} else {
+    				data = {from: null, to: null, type: 'pairing_error', message: 'Passphrase not found or device not connected. Make sure the device is connected and using the same passphrase.' };
+    			}
     			io.sockets.connected[from].emit("message_to_client", data);
     			break;
     	}
