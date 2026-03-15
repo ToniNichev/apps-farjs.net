@@ -20,7 +20,6 @@ if(array_key_exists('farjs_url', $_POST) && isset($_POST['farjs_token']) ) {
 		header('Location: http://farjs.net/proxy?farjs_msg=Token expired!');
 	}
 
-
 	$params = array();
 	foreach($_GET as $key => $val) {
 		if($key != 'farjs_url' && $key !='farjs_token' && $key !='farjs_msg')
@@ -29,7 +28,6 @@ if(array_key_exists('farjs_url', $_POST) && isset($_POST['farjs_token']) ) {
 
 	$all_params = implode('', $params); 
 	$url = $url . $all_params;
-	//die(">>" . $url);
 
 	$proxy = new debugProxy();
 	$proxy->proxyTheRequest($url);
@@ -38,181 +36,405 @@ if(array_key_exists('farjs_url', $_POST) && isset($_POST['farjs_token']) ) {
 else {
 	$token = md5('akslgfawer' . time() . '11384') . '_' . time();
 ?>
-
-
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta id="meta" name="viewport" content="width=device-width, user-scalable=no, initial-scale=1" />
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="description" content="FarJS Debug Proxy lets you start remote mobile debugging quickly by loading a target URL and pairing it with the desktop console.">
+<meta name="keywords" content="FarJS proxy, mobile debug proxy, remote debugging proxy, JavaScript debugging mobile">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
+<meta name="author" content="FarJS">
+<meta name="theme-color" content="#6366f1">
+<link rel="canonical" href="https://farjs.net/proxy/">
 
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FarJS">
+<meta property="og:title" content="FarJS — Quick Start Debug Proxy">
+<meta property="og:description" content="Load a mobile page through FarJS Debug Proxy and connect it to the FarJS console in seconds.">
+<meta property="og:url" content="https://farjs.net/proxy/">
+<meta property="og:locale" content="en_US">
 
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FarJS — Quick Start Debug Proxy">
+<meta name="twitter:description" content="Fast setup for remote JavaScript, HTML, and CSS debugging on mobile devices.">
 
-<meta name="description" content="Remote debugging console for mobile devices. Debug JavaScript CSS HTML on mobile devices. Debugging on Android iPhone Blackberry. window phones. Debugging web views on native apps.">
-
-<!--
-	Hello mobile developers!
-	I know that there are a lot of native ways to do mobile debugging, but sometime we need to quickly check something,
-	or alter CSS or fix JavaScript errors, and in that case using farJS is the fastest way.
-
-	FarJS is debugging console for mobile devices,
-	that is aiming to help mobile developers to get debugging capabilities close to firebug, or other browser debugging tools.
-
-	How to use it:
-	- In order to use FarJS, its JavaScript library should be inserted in the site that is going to be debugged, usually on a mobile device.
-	The easiest way to do that (if you don't have access to site's source code) is by using FarJS bookmarklet.
-
-	There are various ways to add bookmarklets, on different devices.
-	The easiest way if the device supports it is just to drag the "FarJS Injector" link to your bookmarklets,
-	as it's been done in desktop browserrs like Firefox and Chrome.
-	For more information of how to add bookmarklets on specific device, you could google 'adding bookmarklets on htc one' for example.
-
-		Toni Nichev.
- -->
-<title>
-	remote debugging console
-	Debug JavaScript HTML CSS
-</title>
-
-<link href="../main.css" rel="stylesheet" />
-
-<script>
-
-function onloadFunction() {
-	document.getElementById('big_buttons_wrapper').className='component_big pannel';
-	//document.getElementById("linkTag").href = injectorScript;
-	//document.getElementById("txt").value = injectorScript;
-
-	//document.getElementById("btn_console").href = "javascript: window.location='http://" + base_url + base_path + "/console'"
+<title>FarJS — Quick Start Debug Proxy</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "FarJS Debug Proxy",
+  "url": "https://farjs.net/proxy/",
+  "description": "Quick-start proxy page for connecting mobile websites to the FarJS remote debugger.",
+  "isPartOf": {
+    "@type": "SoftwareApplication",
+    "name": "FarJS",
+    "url": "https://farjs.net/"
+  }
 }
-
-function submitForm() {
-	fr.submit();
-}
-
-function showHelp() {
-	window.location = '//farjs.net/console/?tab=about';
-}
-
 </script>
 
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="../main.css?v=8" rel="stylesheet" />
+<script src="../shared/theme-switcher.js"></script>
+
 <style>
-	#big_buttons_wrapper {
-		width:auto;
-		margin-left: 100px;
-		margin-right: 100px;		
-	}
+/* ── Proxy-page overrides ──────────────────────────────────────────── */
 
-	#big_buttons_wrapper input {
-		width:70%;
-
-		height: 28px;
-	}
-
-	#big_buttons_wrapper a {
-		width:40px;
-	}
-
-
-input {
-    -moz-border-bottom-colors: none;
-    -moz-border-left-colors: none;
-    -moz-border-right-colors: none;
-    -moz-border-top-colors: none;
-    background-color: white;
-    background-image: linear-gradient(to bottom, #FFFFFF, #C0F7FF);
-    background-repeat: repeat-x;
-    border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) #B3B3B3;
-
-    border-radius: 4px 4px 4px 4px;
-    border-style: solid;
-    border-width: 1px;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 1px 2px rgba(0, 0, 0, 0.05);
-    color: #333333;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 14px;
-    line-height: 20px;
-    margin-bottom: 0;
-    padding: 4px 12px;
-    text-align: center;
-    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
-    vertical-align: middle;
-	width:260px;
-	height:25px;
+.proxy-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 40px 36px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+  animation: fadeUp 0.5s 0.2s ease both;
 }
 
-input:hover {
-	background-color: #white;
-	background-image: linear-gradient(to bottom, #C0F7FF, #FFFFFF);
-    background-position: 0 -15px;
-	transition: background-position 0.3s linear 0s;
+.proxy-card__icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.12));
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: 18px;
+  margin: 0 auto 20px;
+  color: #a78bfa;
+}
+.proxy-card__icon svg { width: 26px; height: 26px; }
+
+.proxy-card__title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 8px;
 }
 
-#big_buttons_wrapper {
-	min-width: auto;
-	min-height: 150px;
+.proxy-card__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-bottom: 32px;
+  line-height: 1.6;
 }
 
-@media screen and (max-width: 600px) {
-	#big_buttons_wrapper {	
-		min-height: 350px;
-	}
+/* ── URL Input Row ─────────────────────────────────────────────────── */
+.url-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
 }
 
+.url-input {
+  flex: 1;
+  height: 46px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  padding: 0 16px;
+  outline: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  min-width: 0;
+}
+.url-input::placeholder { color: var(--color-text-faint); }
+.url-input:focus {
+  border-color: rgba(99,102,241,0.5);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+.go-btn {
+  height: 46px;
+  padding: 0 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.go-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(99,102,241,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
+  opacity: 0.95;
+}
+.go-btn:active { transform: translateY(0); }
+
+/* Terminal theme: dark text on bright green button */
+[data-theme="forest"] .go-btn {
+  color: #010c01;
+  box-shadow: 0 4px 20px rgba(51,255,87,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+[data-theme="forest"] .go-btn:hover {
+  color: #010c01;
+  box-shadow: 0 8px 28px rgba(51,255,87,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+/* ── Steps ─────────────────────────────────────────────────────────── */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.step__num {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 50%;
+  margin-top: 1px;
+}
+
+.step__text {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.step__text code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #c4b5fd;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.15);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.step__text strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* ── Error/Message banner ──────────────────────────────────────────── */
+.msg-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: var(--radius-md);
+  color: #fca5a5;
+  font-size: 0.875rem;
+  margin-bottom: 20px;
+}
+.msg-banner svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── Console link ──────────────────────────────────────────────────── */
+.console-hint {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.console-hint__text {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+.console-hint__text strong { color: var(--color-text); font-weight: 500; }
+
+.console-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #a5b4fc;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 100px;
+  padding: 8px 16px;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.console-link svg { width: 14px; height: 14px; }
+.console-link:hover {
+  background: rgba(99,102,241,0.18);
+  border-color: rgba(99,102,241,0.35);
+  color: #c4b5fd;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .proxy-card { padding: 28px 20px; }
+  .url-row { flex-direction: column; }
+  .go-btn { width: 100%; height: 44px; }
+  .console-hint { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
 </style>
-
 </head>
-<body onload="onloadFunction()">
 
-	<script>
-	  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-	  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-	  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-	  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+<body>
 
-	  ga('create', 'UA-50394681-1', 'farjs.net');
-	  ga('send', 'pageview');	
+  <script>
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+    ga('create', 'UA-50394681-1', 'farjs.net');
+    ga('send', 'pageview');
+  </script>
 
-	  // -----
-	    <?php
-	    if(isset($_GET['farjs_msg'])) {
-	    	echo 'alert("' . $_GET['farjs_msg'] . '")';
-	    }
-	    ?>
-	</script>
+  <!-- Ambient orbs (inherited from main layout) -->
+  <div class="orb orb--purple" aria-hidden="true"></div>
+  <div class="orb orb--blue" aria-hidden="true"></div>
 
-	<div id="contents_wrapper">
-		<a class="btn" id='btn_help' onclick="showHelp()" href="#" title="How to use it?"><b>Help</b></a>
-		
-		<form method="POST" action="." id="fr">
-			<div id="big_buttons_wrapper" class="component_small pannel">			
-				<input type="text" class="" name="farjs_url" id="url">
-				<input type="hidden" name="farjs_token" value="<?php echo $token ?>">
-				<a class="btn" onclick="submitForm();false" href="#">GO</a>
-				<br>
-				<span>Open this page on your moblile device.</span>
-				<div style="font-size: 10px">
-							<br>
-							<span>
-								1. Enter the url of the site that you would like to debug.<br>
-								2. Select passcode when prompted i.e."15775421s2f"<br>	
-								3. Navigate in your desktop to farjs.net/console and enter the same passphrase that you entered above.
-							</span>
-				</div>					
-			</div>
-		</form>
+  <a class="help-link" href="//farjs.net/console/?tab=about" title="Documentation & Help">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>Docs</span>
+  </a>
 
-	</div>
+  <div class="page-wrapper">
 
-	
+    <header class="hero" style="padding-bottom: 32px;">
+      <a class="logo-mark" href="//farjs.net" style="text-decoration:none;">
+        <div class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="14" fill="url(#lg2)"/>
+            <path d="M12 16h24M12 24h14M12 32h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="36" cy="32" r="5" fill="#fff" opacity="0.95"/>
+            <defs>
+              <linearGradient id="lg2" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text-group">
+          <span class="logo-name">FarJS</span>
+          <span class="logo-version">Quick Start</span>
+        </div>
+      </a>
+    </header>
 
-	<div id="footer">
-		Farjs 2.0 Beta. The debugging Java Script, CSS and HTML console.
-	</div>
+    <main class="main-content">
+
+      <div class="proxy-card">
+
+        <div class="proxy-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+
+        <h1 class="proxy-card__title">Debug Proxy</h1>
+        <p class="proxy-card__subtitle">
+          Open this page on your <strong>mobile device</strong>, enter the URL you want to debug, and follow the steps below.
+        </p>
+
+        <?php if(isset($_GET['farjs_msg'])): ?>
+        <div class="msg-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <?php echo htmlspecialchars($_GET['farjs_msg']); ?>
+        </div>
+        <?php endif; ?>
+
+        <form method="POST" action="." id="fr">
+          <input type="hidden" name="farjs_token" value="<?php echo $token ?>">
+          <div class="url-row">
+            <input
+              type="url"
+              class="url-input"
+              name="farjs_url"
+              id="url"
+              placeholder="https://example.com"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+            <button type="submit" class="go-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:6px;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Start Debugging
+            </button>
+          </div>
+        </form>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step__num">1</span>
+            <span class="step__text">Enter the <strong>URL</strong> of the site you want to debug and tap <strong>Start Debugging</strong>.</span>
+          </div>
+          <div class="step">
+            <span class="step__num">2</span>
+            <span class="step__text">When prompted, choose a <strong>passphrase</strong> — for example <code>15775421s2f</code>.</span>
+          </div>
+          <div class="step">
+            <span class="step__num">3</span>
+            <span class="step__text">On your <strong>desktop</strong>, open <a href="//farjs.net/console" style="color:#a5b4fc;">farjs.net/console</a> and enter the <strong>same passphrase</strong> to pair.</span>
+          </div>
+        </div>
+
+        <div class="console-hint">
+          <p class="console-hint__text">
+            Ready to inspect? Open the <strong>debugging console</strong> on your desktop.
+          </p>
+          <a href="//farjs.net/console" class="console-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Open Console
+          </a>
+        </div>
+
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
+            <rect width="20" height="20" rx="5" fill="url(#flg2)"/>
+            <path d="M5 7h10M5 10h6M5 13h8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="flg2" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          FarJS 2.0
+        </div>
+        <span class="footer-sep">·</span>
+        <span>Remote debugging console for mobile</span>
+        <span class="footer-sep">·</span>
+        <a href="mailto:toni.nichev@gmail.com">toni.nichev@gmail.com</a>
+      </div>
+    </footer>
+
+  </div>
 
 </body>
 </html>

@@ -5,8 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "start:ssl": "bash start.sh",
     "dev": "nodemon server.js",
-    "start:ssl": "FARJS_SSL=true node server.js",
     "start:legacy": "node server_node.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

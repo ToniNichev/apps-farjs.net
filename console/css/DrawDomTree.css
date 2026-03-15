@@ -203,3 +203,178 @@
 	background-color: blue;
 	color: white;
 }
+
+/* --------------------------------------------------------------------- */
+/* Improved HTML tree navigation visuals                                 */
+/* --------------------------------------------------------------------- */
+
+#DrawDomTree_Wrapper #DrawDomTree_body {
+	background: var(--bg);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper {
+	border-left: 1px dashed var(--border-2);
+	padding: 1px 0 0 12px;
+	margin-left: 8px;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper:hover {
+	background: transparent;
+	color: inherit;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title {
+	position: relative;
+	display: block;
+	margin: 1px 0;
+	padding: 2px 8px 2px 18px;
+	border-radius: 6px;
+	color: var(--blue);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.45;
+	transition: background var(--t), color var(--t), box-shadow var(--t);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title::before {
+	content: "▸";
+	position: absolute;
+	left: 5px;
+	top: 50%;
+	transform: translateY(-52%);
+	font-size: 10px;
+	color: var(--text-faint);
+	transition: transform var(--t), color var(--t);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title[aria-expanded="true"]::before {
+	transform: translateY(-52%) rotate(90deg);
+	color: var(--primary);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title.is-leaf::before {
+	content: "";
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title:hover {
+	background: var(--surface-2);
+	color: var(--text);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title:focus-visible {
+	outline: none;
+	background: var(--surface-2);
+	box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_body .selected_tag_title {
+	background: var(--primary-dim);
+	color: var(--text);
+	box-shadow: inset 0 0 0 1px rgba(99,102,241,0.3);
+}
+
+#DrawDomTree_body .closing_tags {
+	color: var(--text-faint);
+	margin-left: 18px;
+}
+
+/* --------------------------------------------------------------------- */
+/* Improved Styles panel (right side)                                    */
+/* --------------------------------------------------------------------- */
+
+#DrawDomTree_Wrapper #DrawDomTree_styles {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+	padding: 8px 10px 12px;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row {
+	clear: none;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row_section {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 8px 0 6px;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row_section:first-child {
+	margin-top: 0;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_parent {
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: 7px;
+	padding: 5px 8px;
+	font-family: var(--font);
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row_property {
+	display: grid;
+	grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+	align-items: center;
+	column-gap: 8px;
+	padding: 3px 2px;
+	border-radius: 6px;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .row_property:hover {
+	background: var(--surface-2);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_name,
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_val {
+	float: none;
+	width: auto;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_name {
+	color: var(--text-muted);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	line-height: 1.45;
+	padding-left: 4px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_val {
+	color: var(--blue);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	line-height: 1.45;
+	padding: 2px 6px;
+	border-radius: 5px;
+	border: 1px solid transparent;
+	background: transparent;
+	outline: none;
+	min-height: 22px;
+	overflow-wrap: anywhere;
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_val:hover {
+	border-color: var(--border-2);
+	background: var(--surface-2);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .css_val:focus {
+	border-color: var(--primary);
+	background: var(--surface-2);
+	box-shadow: 0 0 0 1px rgba(99,102,241,0.2);
+}
+
+#DrawDomTree_Wrapper #DrawDomTree_styles .rowEditable {
+	color: var(--text);
+	border-color: var(--primary);
+	background: var(--surface-2);
+	box-shadow: 0 0 0 1px rgba(99,102,241,0.2);
+}

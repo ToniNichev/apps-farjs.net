@@ -43,6 +43,7 @@ function DrawDomTree_Console() {
 							// ##########################################
 							//message = 'FarJS: Established connection to the server with id: ' + message;
 							message = self.formatConsoleMessage('Established connection to the server with id: ' + message);
+							document.dispatchEvent(new CustomEvent('farjs-socket-status', { detail: { connected: true } }));
 							break;
 					case 'message_to_console':
 						// ##########################################
@@ -307,8 +308,9 @@ function DrawDomTree_Console() {
 
 		        switch(mode) {
 		           case'return_console_tree':
+		        	   	var tag_has_children = (tag_inner_tag != null && Object.keys(tag_inner_tag).length > 0);
 		        	   	// opening tag
-	        	        resultHTML += this.drawConsoleTagStart(tag_index, tag_name, tag_attr, tag_expanded);
+	        	        resultHTML += this.drawConsoleTagStart(tag_index, tag_name, tag_attr, tag_expanded, tag_has_children);
 	        	        // step into the tag and get the HTML portion ( [0] )
 	        	        resultHTML += this.traverseDOMTreeObject(tag_inner_tag, mode, index)[0];
 	        	        // closing tag
@@ -370,12 +372,15 @@ function DrawDomTree_Console() {
 
 
 
-	this.drawConsoleTagStart = function(index, tagName, tagAttributes, tag_expanded) {
+	this.drawConsoleTagStart = function(index, tagName, tagAttributes, tag_expanded, tag_has_children) {
 	    var result = '';
 		result =  '<div id="' + index + '_tag_wrapper" class="tag_wrapper">\n';
 		// title
 		//var selected_class = this.selectedElementIndex == index ? ' selected_tag_title' : '';
-		result += '	<div class="tag_wrapper_title" data-ddt_count="' + index + '">\n';
+		var has_children = tag_has_children ? '1' : '0';
+		var expanded = tag_expanded ? 'true' : 'false';
+		var leaf_class = tag_has_children ? '' : ' is-leaf';
+		result += '	<div class="tag_wrapper_title' + leaf_class + '" data-ddt_count="' + index + '" data-has-children="' + has_children + '" tabindex="0" role="treeitem" aria-expanded="' + expanded + '">\n';
 		result += this.escapeHTML('<' + tagName + tagAttributes + '\>');
 		result += '</div>';
 		// body
@@ -450,6 +455,11 @@ function DrawDomTree_Console() {
 
 
 	this.toggleTag = function(tagObj) {
+		if(!this._hasExpandableChildren(tagObj)) {
+			this.selectTag(tagObj);
+			return false;
+		}
+
 		var target = $(tagObj).parent().find('.tag_wrapper_body');
 		target = $(target[0]); // comment this if you want to expand all sub-tags
 		if(target.hasClass("tag_expand") ) {
@@ -458,12 +468,13 @@ function DrawDomTree_Console() {
 			//
 			target.removeClass("tag_expand");
 			$(tagObj).removeClass('selected_tag');
-			var elementIndex = this.getSelectedElementIndex($(this));
+			var elementIndex = this.getSelectedElementIndex($(tagObj));
 			// sets expanded/collapsed
 			var subObj = this.getObjectAtIndex(elementIndex);
 			if(typeof(this._DOMTreeObjectExpandedStatus[elementIndex]) == 'undefined')
 				this._DOMTreeObjectExpandedStatus[elementIndex] = {expanded: false, name:''};
-			this._DOMTreeObjectExpandedStatus[elementIndex].expanded = true;
+			this._DOMTreeObjectExpandedStatus[elementIndex].expanded = false;
+			$(tagObj).attr('aria-expanded', 'false');
 		}
 		else {
 			//
@@ -488,6 +499,7 @@ function DrawDomTree_Console() {
 			if(typeof(this._DOMTreeObjectExpandedStatus[elementIndex]) == 'undefined')
 				this._DOMTreeObjectExpandedStatus[elementIndex] = {expanded: false, name:''};
 			this._DOMTreeObjectExpandedStatus[elementIndex].expanded = true;
+			$(tagObj).attr('aria-expanded', 'true');
 			return false;
 		}
 	}
@@ -508,6 +520,10 @@ function DrawDomTree_Console() {
 		//target.addClass("tag_expand");
 		var elementIndex = this.getSelectedElementIndex($(tagObj));
 		this.selectedElementIndex = elementIndex;
+		if(typeof(tagObj.focus) === 'function') {
+			tagObj.focus();
+		}
+		this.scrollTagIntoView(tagObj);
 		// print the css styles
 		this.toggleSelected($(tagObj), false);
 		this.requestGetCSS(elementIndex);
@@ -520,6 +536,119 @@ function DrawDomTree_Console() {
 		//this._DOMTreeObjectExpandedStatus[elementIndex].expanded = true;
 	}
 
+	this.scrollTagIntoView = function(tagObj) {
+		if(tagObj && typeof tagObj.scrollIntoView === 'function') {
+			tagObj.scrollIntoView({block: 'nearest'});
+		}
+	}
+
+	this._hasExpandableChildren = function(tagObj) {
+		var body = $(tagObj).siblings('.tag_wrapper_body').first();
+		if(!body.length) return false;
+		return body.children('.tag_wrapper').length > 0;
+	}
+
+	this._getVisibleTitles = function() {
+		return $("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title:visible");
+	}
+
+	this._getTitleAtOffset = function(currentTagObj, offset) {
+		var titles = this._getVisibleTitles();
+		if(!titles.length) return null;
+
+		var currentIndex = titles.index(currentTagObj);
+		if(currentIndex < 0) return titles[0];
+
+		var nextIndex = currentIndex + offset;
+		if(nextIndex < 0) nextIndex = 0;
+		if(nextIndex >= titles.length) nextIndex = titles.length - 1;
+		return titles[nextIndex];
+	}
+
+	this._getFirstVisibleTitle = function() {
+		var titles = this._getVisibleTitles();
+		return titles.length ? titles[0] : null;
+	}
+
+	this._getLastVisibleTitle = function() {
+		var titles = this._getVisibleTitles();
+		return titles.length ? titles[titles.length - 1] : null;
+	}
+
+	this._getParentTitle = function(tagObj) {
+		return $(tagObj)
+			.closest('.tag_wrapper')
+			.parent()
+			.closest('.tag_wrapper')
+			.children('.tag_wrapper_title')
+			.first()[0] || null;
+	}
+
+	this._getFirstChildTitle = function(tagObj) {
+		return $(tagObj)
+			.siblings('.tag_wrapper_body')
+			.children('.tag_wrapper')
+			.children('.tag_wrapper_title')
+			.first()[0] || null;
+	}
+
+	this.handleTreeKeyboardNavigation = function(event, tagObj) {
+		var key = event.which || event.keyCode;
+		var targetTag = null;
+		var hasChildren = this._hasExpandableChildren(tagObj);
+		var isExpanded = $(tagObj).siblings('.tag_wrapper_body').first().hasClass('tag_expand');
+
+		switch(key) {
+			case 38: // Up
+				event.preventDefault();
+				targetTag = this._getTitleAtOffset(tagObj, -1);
+				if(targetTag) this.selectTag(targetTag);
+				break;
+			case 40: // Down
+				event.preventDefault();
+				targetTag = this._getTitleAtOffset(tagObj, 1);
+				if(targetTag) this.selectTag(targetTag);
+				break;
+			case 37: // Left
+				event.preventDefault();
+				if(hasChildren && isExpanded) {
+					this.toggleTag(tagObj);
+				} else {
+					targetTag = this._getParentTitle(tagObj);
+					if(targetTag) this.selectTag(targetTag);
+				}
+				break;
+			case 39: // Right
+				event.preventDefault();
+				if(hasChildren && !isExpanded) {
+					this.toggleTag(tagObj);
+				} else {
+					targetTag = this._getFirstChildTitle(tagObj);
+					if(targetTag) this.selectTag(targetTag);
+				}
+				break;
+			case 36: // Home
+				event.preventDefault();
+				targetTag = this._getFirstVisibleTitle();
+				if(targetTag) this.selectTag(targetTag);
+				break;
+			case 35: // End
+				event.preventDefault();
+				targetTag = this._getLastVisibleTitle();
+				if(targetTag) this.selectTag(targetTag);
+				break;
+			case 13: // Enter
+			case 32: // Space
+				event.preventDefault();
+				if(hasChildren) {
+					this.toggleTag(tagObj);
+				} else {
+					this.selectTag(tagObj);
+				}
+				break;
+		}
+	}
+
 
 	/**
 	 * Bind the console window events
@@ -528,22 +657,29 @@ function DrawDomTree_Console() {
 		var self = this;
 		// =========== CONSOLE WINDOW ===========
 		// bind the events on console click
-		$("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title").bind('click', function() {
+		var titleSelector = "#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title";
+		$(titleSelector).off('.ddtNav');
+
+		$(titleSelector).on('click.ddtNav', function() {
 			self.selectTag(this);
 		});
 
-		$("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title").bind('dblclick', function() {
+		$(titleSelector).on('dblclick.ddtNav', function() {
 			self.toggleTag(this);
 		});
 
-		$("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title").bind('mouseover', function() {
+		$(titleSelector).on('mouseover.ddtNav', function() {
 			self.toggleSelected($(this), true);
 			//self.toggleTagTest(this);
 		});
 
-		$("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title").bind('mouseout', function() {
+		$(titleSelector).on('mouseout.ddtNav', function() {
 			self.toggleSelected($(this), false);
 			//self.toggleTag(this);
+		});
+
+		$(titleSelector).on('keydown.ddtNav', function(event) {
+			self.handleTreeKeyboardNavigation(event, this);
 		});
 	}
 
@@ -608,12 +744,12 @@ function DrawDomTree_Console() {
 
 		var htmlText = '';
 		for(var key in cssObj) {
-			htmlText += '<div class="row"><div class="css_parent">' + key + '</div></div>';
+			htmlText += '<div class="row row_section"><div class="css_parent">' + key + '</div></div>';
 			var parent = key;
 
 			var subArray = cssObj[key];
 			for(var prop in subArray) {
-				htmlText += '<div class="row"><div class="css_name">' + prop + '</div>:';
+				htmlText += '<div class="row row_property"><div class="css_name">' + prop + '</div>';
 				htmlText += '<div class="css_val" data-prop="' + prop + '">' + subArray[prop] + '</div></div>';
 			}
 		}

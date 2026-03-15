@@ -1,29 +1,26 @@
-#msglog .msg_server_notification {
-	color: green;
-}
+/* ─── Message Log Colors — Nebula (default dark) ─────────────────────── */
+#msglog .msg_server_notification    { color: #4ade80; }
+#msglog .msg_server_send_sosket_id  { color: #4ade80; }
+#msglog .msg_message_to_console     { color: #4ade80; }
+#msglog .msg_handshake_confirmed    { color: #4ade80; font-weight: 600; }
+#msglog .msg_console_log            { color: #60a5fa; }
+#msglog .msg_runtime_jserror        { color: #f87171; }
+#msglog .msg_console_command        { color: #555570; font-style: italic; }
 
-#msglog .msg_server_send_sosket_id {
-	color: green;	
-}
+/* ─── Message Log Colors — Ocean (light theme) ───────────────────────── */
+[data-theme="ocean"] #msglog .msg_server_notification   { color: #15803d; }
+[data-theme="ocean"] #msglog .msg_server_send_sosket_id { color: #15803d; }
+[data-theme="ocean"] #msglog .msg_message_to_console    { color: #15803d; }
+[data-theme="ocean"] #msglog .msg_handshake_confirmed   { color: #15803d; font-weight: 600; }
+[data-theme="ocean"] #msglog .msg_console_log           { color: #1d4ed8; }
+[data-theme="ocean"] #msglog .msg_runtime_jserror       { color: #dc2626; }
+[data-theme="ocean"] #msglog .msg_console_command       { color: #9ca3af; font-style: italic; }
 
-
-#msglog  .msg_message_to_console {
-	color: green;
-}
-
-#msglog  .msg_handshake_confirmed {
-	color: green;
-	font-weight: bold;
-}
-
-#msglog .msg_console_log {
-	color: blue;
-}
-
-#msglog .msg_runtime_jserror {
-	color: red;
-}
-
-#msglog .msg_console_command {
-	color: silver;
-}
+/* ─── Message Log Colors — Forest (green terminal) ───────────────────── */
+[data-theme="forest"] #msglog .msg_server_notification   { color: #33ff57; }
+[data-theme="forest"] #msglog .msg_server_send_sosket_id { color: #33ff57; }
+[data-theme="forest"] #msglog .msg_message_to_console    { color: #33ff57; }
+[data-theme="forest"] #msglog .msg_handshake_confirmed   { color: #33ff57; font-weight: 600; }
+[data-theme="forest"] #msglog .msg_console_log           { color: #a0ffa8; }
+[data-theme="forest"] #msglog .msg_runtime_jserror       { color: #ff4444; }
+[data-theme="forest"] #msglog .msg_console_command       { color: rgba(51,255,87,0.35); font-style: italic; }

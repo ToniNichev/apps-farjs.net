@@ -68,6 +68,106 @@
              * Seting up the Nav Tabs
              */
 			var navTabs;
+			var socketOfflineMode = false;
+			var docsZoom = 1.1;
+			var docsZoomStep = 0.1;
+			var docsZoomMin = 0.9;
+			var docsZoomMax = 1.8;
+
+			function clamp(value, min, max) {
+				return Math.min(max, Math.max(min, value));
+			}
+
+			function setDocsZoom(value, persist) {
+				var parsed = parseFloat(value);
+				if(isNaN(parsed)) {
+					parsed = 1.1;
+				}
+				docsZoom = clamp(Math.round(parsed * 100) / 100, docsZoomMin, docsZoomMax);
+				$('#about_pannel').css('zoom', docsZoom);
+				$('#docs_zoom_value').text(Math.round(docsZoom * 100) + '%');
+
+				if(persist) {
+					try {
+						window.localStorage.setItem('farjs_docs_zoom', String(docsZoom));
+					} catch(e) {}
+				}
+			}
+
+			function initDocsZoomControls() {
+				var stored = null;
+				try {
+					stored = window.localStorage.getItem('farjs_docs_zoom');
+				} catch(e) {}
+
+				if(stored) {
+					setDocsZoom(stored, false);
+				}
+				else {
+					setDocsZoom(1.1, false);
+				}
+
+				$('#docs_zoom_in').on('click', function() {
+					setDocsZoom(docsZoom + docsZoomStep, true);
+				});
+
+				$('#docs_zoom_out').on('click', function() {
+					setDocsZoom(docsZoom - docsZoomStep, true);
+				});
+
+				$('#docs_zoom_reset').on('click', function() {
+					setDocsZoom(1.1, true);
+				});
+			}
+
+			function isRestrictedWhenOffline(tabIndex) {
+				return tabIndex === 1 || tabIndex === 2 || tabIndex === 3;
+			}
+
+			function updateSocketNotice(text, isWarning) {
+				var notice = $('#socket_notice');
+				if(!notice.length) return;
+				notice.text(text);
+				notice.toggleClass('is-warning', !!isWarning);
+				notice.toggleClass('is-hidden', !text);
+			}
+
+			function applyOfflineTabState() {
+				if(!navTabs || !navTabs.targetElement) return;
+				navTabs.targetElement.find('li').each(function(i) {
+					var restricted = isRestrictedWhenOffline(i);
+					navTabs.setTabDisabled(i, socketOfflineMode && restricted);
+					if(socketOfflineMode && restricted) {
+						$(this).attr('title', 'Unavailable while socket server is offline');
+					}
+					else {
+						$(this).removeAttr('title');
+					}
+				});
+			}
+
+			function setSocketOfflineMode(isOffline) {
+				socketOfflineMode = !!isOffline;
+				$('body').toggleClass('socket-offline', socketOfflineMode);
+				applyOfflineTabState();
+				if(socketOfflineMode) {
+					updateSocketNotice('Socket server is offline. Only JS Console and About are available until connection is restored.', true);
+					if(navTabs && isRestrictedWhenOffline(navTabs._prevTabIndex)) {
+						navTabs.setActiveTab(0);
+						hideAllTabs();
+						$('#js_console').css('display', 'block');
+					}
+				}
+				else {
+					updateSocketNotice('');
+				}
+			}
+
+			document.addEventListener('farjs-socket-status', function(e) {
+				var connected = !!(e && e.detail && e.detail.connected);
+				setSocketOfflineMode(!connected);
+			});
+
 			$(document).ready(function() {
 
 				$('#fly_box').css('display', 'none');
@@ -76,6 +176,13 @@
 				navTabs = new VCNavTabs();
 				navTabs.init({targetElement: $('.VCNavTabs') ,
 							  onTabClick: function(i) {
+							  	  if(socketOfflineMode && isRestrictedWhenOffline(i)) {
+							  	  	updateSocketNotice('Connect the socket server to unlock HTML Elements, Events, and Source Code.', true);
+							  	  	navTabs.setActiveTab(0);
+							  	  	hideAllTabs();
+							  	  	$('#js_console').css('display', 'block');
+							  	  	return;
+							  	  }
 								  switch(i) {
 								  	case 0:
 								  		hideAllTabs();
@@ -103,6 +210,10 @@
 								  }
 							  }
 					});
+
+				initDocsZoomControls();
+
+				setSocketOfflineMode(typeof _farjs_server_down !== 'undefined' && _farjs_server_down === true);
 
 				$('#message_input').keypress(function (event) {
 					//alert(event.which);

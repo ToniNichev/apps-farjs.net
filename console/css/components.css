@@ -1,198 +1,164 @@
-/* Fly boxes */
+/* ─── Fly / Modal Boxes ──────────────────────────────────────────────── */
 
 .boxes {
-	background-color: #F5F5F5;
-	border: 1px solid #E3E3E3;
-	border-radius: 4px 4px 4px 4px;
-	box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05) inset;
-	margin-bottom: 20px;
-	min-height: 20px;
-	padding: 15px;
-	position: absolute;
-	margin: -100px 0 0 -200px;
-	top: 50%;
-	left: 50%;
-	border:1px solid black;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 60px rgba(0,0,0,0.6);
+  padding: 16px;
+  position: absolute;
+  margin: 0;
+  top: 50%;
+  left: 50%;
 }
 
-/* fly box */
-
+/* ── Fly box (small popup) ── */
 .fly_box {
-	width: 150px;
-	-moz-transform: scale(0.1);
-	-webkit-transform: scale(0.1);
-	-o-transform: scale(0.1);
-
-	-webkit-transition: all 0.6s;
-	-moz-transition: all 0.6s;
-	-o-transition: all 0.6s;
-	-ms-transition: all 0.6s;
+  width: 160px;
+  margin: -80px 0 0 -80px;
+  transform: scale(0.1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .fly_box-zoomed {
-
-
-	-webkit-transition: all 0.6s;
-	-moz-transition: all 0.6s;
-	-o-transition: all 0.6s;
-	-ms-transition: all 0.6s;
-
-	-moz-transform: scale(1);
-	-webkit-transform: scale(1);
-	-o-transform: scale(1);
-	line-height: 30px;
-	width: 150px;
+  transform: scale(1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  line-height: 28px;
+  width: 160px;
 }
 
-
-
-/* Big box */
-
+/* ── Big box (modal dialog) ── */
 .big_box {
-	-moz-transform: scale(0.1);
-	-webkit-transform: scale(0.1);
-	-o-transform: scale(0.1);
-
-	-webkit-transition: all 0.6s;
-	-moz-transition: all 0.6s;
-	-o-transition: all 0.6s;
-	-ms-transition: all 0.6s;
-
-	left: 150px;
-    margin: 0;
-    min-height: 20px;
-    padding: 15px;
-    position: absolute;
-    right: 150px;
-    top: 150px;
-    bottom: 50px;
+  transform: scale(0.05);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.3s ease;
+  opacity: 0;
+  left: 120px;
+  right: 120px;
+  top: 80px;
+  bottom: 80px;
+  margin: 0;
+  padding: 20px;
 }
 
 .big_box-zoomed {
-	-webkit-transition: all 0.6s;
-	-moz-transition: all 0.6s;
-	-o-transition: all 0.6s;
-	-ms-transition: all 0.6s;
-
-	-moz-transform: scale(1);
-	-webkit-transform: scale(1);
-	-o-transform: scale(1);
-	line-height: 30px;
-
-    background-color: #F5F5F5;
-    border: 1px solid #000000;
-    border-radius: 4px;
-
-    top: 50px;
-    bottom: 50px;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05) inset;
-
-	left: 150px;
-    margin: 0;
-    min-height: 20px;
-    padding: 15px;
-    position: absolute;
-    right: 150px;
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.3s ease;
+  line-height: 1.5;
+  left: 120px;
+  right: 120px;
+  top: 80px;
+  bottom: 80px;
+  margin: 0;
+  padding: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.65);
 }
 
 .big_box_txt_area {
-    border: 1px solid silver;
-    bottom: 50px;
-    left: 20px;
-    position: absolute;
-    right: 20px;
-    top: 20px;
-    overflow: auto;
-    line-height: 18px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.9167rem;
+  line-height: 1.55;
+  bottom: 50px;
+  left: 16px;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  overflow: auto;
+  padding: 10px 12px;
 }
 
 .big_box_buttons {
-    bottom: 5px;
-    position: absolute;
+  bottom: 12px;
+  position: absolute;
+  left: 16px;
+  display: flex;
+  gap: 8px;
 }
 
-/*
- * --== BUTTONS ==--
- */
-
+/* ─── Buttons (override global for component context) ───────────────── */
 .btn {
--moz-border-bottom-colors: none;
-    -moz-border-left-colors: none;
-    -moz-border-right-colors: none;
-    -moz-border-top-colors: none;
-    background-color: #F5F5F5;
-    background-image: linear-gradient(to bottom, #FFFFFF, #E6E6E6);
-    background-repeat: repeat-x;
-    border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) #B3B3B3;
-    border-image: none;
-    border-radius: 4px;
-    color: #333333;
-    cursor: pointer;
-	font-size: 12px;
-    line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  font-size: 0.9167rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius);
+  padding: 3px 10px 4px;
+  margin-left: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 20px;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .btn:hover {
-	background-color: #E6E6E6;
-    background-position: 0 -15px;
-	transition: background-position 0.1s linear 0s;
+  color: var(--text);
+  background: var(--surface-3);
+  border-color: rgba(255,255,255,0.16);
+  text-decoration: none;
 }
 
-
-
-/* Tooltip */
-
-
+/* ─── Tooltip ────────────────────────────────────────────────────────── */
 .tooltip {
-    position: absolute;
-    z-index: 1030;
-    display: block;
-    font-size: 11px;
-    line-height: 1.4;
-    opacity: 0;
-    filter: alpha(opacity=0);
-    visibility: visible;
+  position: relative;
+  display: inline-block;
+  margin-left: 6px;
+  opacity: 1;
+  z-index: 1030;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
-.tooltip {
-    opacity: 1.0;
-    filter: alpha(opacity=100);
-    display: inline-block;
-    margin-left: 10px;
+a.tooltip img {
+  width: 16px;
+  height: 16px;
+  opacity: 0.4;
+  transition: opacity 0.18s ease;
+  vertical-align: middle;
 }
-
-a:hover, a:active {
-    outline: 0;
-}
-
-a:hover, a:focus {
-    color: #005580;
-    text-decoration: underline;
-}
-
-a.tooltip:hover span {
-    display: inline;
-    position: absolute;
-    color: #111;
-    border: 1px solid #DCA;
-    background: #fffAF0;
-}
+a.tooltip:hover img { opacity: 0.75; }
 
 a.tooltip span {
-    z-index: 10;
-    display: none;
-    padding: 14px 20px;
-    margin-top: -30px;
-    margin-left: 28px;
-    width: 240px;
-    line-height: 16px;
+  display: none;
+  position: absolute;
+  z-index: 200;
+  top: 26px;
+  left: 0;
+  width: 300px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.55);
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+  font-family: var(--font);
 }
 
-a.tooltip span {
-    border-radius: 4px;
-    -moz-border-radius: 4px;
-    -webkit-border-radius: 4px;
-    -moz-box-shadow: 5px 5px 8px #CCC;
-    -webkit-box-shadow: 5px 5px 8px #CCC;
-    box-shadow: 5px 5px 8px #CCC;
+a.tooltip span strong {
+  color: var(--text);
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
 }
+a.tooltip span p  { margin: 6px 0; }
+a.tooltip span img.callout { display: none; }
+a.tooltip:hover span { display: block; }
+
+a:hover, a:active { outline: 0; }
+a:hover, a:focus  { color: var(--accent); text-decoration: none; }

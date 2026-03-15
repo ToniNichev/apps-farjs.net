@@ -1,27 +1,502 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Insert title here</title>
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="description" content="Install the FarJS bookmarklet to inject remote debugging into any website on mobile devices and webviews.">
+<meta name="keywords" content="FarJS bookmarklet, mobile debugging bookmarklet, webview debugging, remote JavaScript debugger">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
+<meta name="author" content="FarJS">
+<meta name="theme-color" content="#6366f1">
+<link rel="canonical" href="https://farjs.net/bookmarklets/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FarJS">
+<meta property="og:title" content="FarJS — Bookmarklet Installer">
+<meta property="og:description" content="Install the FarJS Injector bookmarklet to debug JavaScript, HTML, and CSS on mobile sites.">
+<meta property="og:url" content="https://farjs.net/bookmarklets/">
+<meta property="og:locale" content="en_US">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FarJS — Bookmarklet Installer">
+<meta name="twitter:description" content="Install the FarJS Injector bookmarklet for quick remote mobile debugging.">
+
+<title>FarJS — Bookmarklet Installer</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "FarJS Bookmarklet Installer",
+  "url": "https://farjs.net/bookmarklets/",
+  "description": "Install page for the FarJS Injector bookmarklet used for remote mobile debugging.",
+  "isPartOf": {
+    "@type": "SoftwareApplication",
+    "name": "FarJS",
+    "url": "https://farjs.net/"
+  }
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="../main.css?v=8" rel="stylesheet" />
+<script src="../shared/theme-switcher.js"></script>
+
+<style>
+/* ── Bookmarklet page overrides ───────────────────────────────────── */
+.bm-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 40px 36px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+  animation: fadeUp 0.5s 0.2s ease both;
+}
+
+.bm-card__icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.12));
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: 18px;
+  margin: 0 auto 20px;
+  color: #a78bfa;
+}
+.bm-card__icon svg { width: 26px; height: 26px; }
+
+.bm-card__title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.bm-card__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+/* ── Drag-to-bookmarks button ─────────────────────────────────────── */
+.bm-drag-area {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.bm-drag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: var(--radius-lg);
+  cursor: move;
+  text-decoration: none;
+  box-shadow: 0 4px 24px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.14);
+  transition: box-shadow 0.22s ease, transform 0.18s ease;
+  user-select: none;
+}
+.bm-drag-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.bm-drag-btn:hover {
+  text-decoration: none;
+  box-shadow: 0 8px 36px rgba(99,102,241,0.55), inset 0 1px 0 rgba(255,255,255,0.14);
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+/* Terminal theme: dark text on bright green button */
+[data-theme="forest"] .bm-drag-btn {
+  color: #010c01;
+  box-shadow: 0 4px 24px rgba(51,255,87,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+[data-theme="forest"] .bm-drag-btn:hover {
+  color: #010c01;
+  box-shadow: 0 8px 36px rgba(51,255,87,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.bm-drag-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
+  margin-top: 10px;
+}
+.bm-drag-hint svg { width: 12px; height: 12px; }
+
+/* ── Divider ──────────────────────────────────────────────────────── */
+.bm-or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bm-or::before, .bm-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* ── Code block / copy area ───────────────────────────────────────── */
+.bm-code-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+.bm-code-block {
+  position: relative;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 14px 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#bm_code_txt {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  background: transparent;
+  color: #c4b5fd;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  word-break: break-all;
+}
+
+#bm_copy_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: var(--radius-sm);
+  color: #a5b4fc;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+#bm_copy_btn svg { width: 13px; height: 13px; }
+#bm_copy_btn:hover {
+  background: rgba(99,102,241,0.2);
+  border-color: rgba(99,102,241,0.38);
+  color: #c4b5fd;
+}
+
+.bm-code-note {
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+  line-height: 1.5;
+}
+.bm-code-note strong { color: var(--color-text-muted); font-weight: 500; }
+
+/* ── Steps ────────────────────────────────────────────────────────── */
+.bm-steps {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bm-steps__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.step__num {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 50%;
+  margin-top: 1px;
+}
+.step__text {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+.step__text strong { color: var(--color-text); font-weight: 500; }
+.step__text code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #c4b5fd;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.15);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+/* ── Console hint ─────────────────────────────────────────────────── */
+.console-hint {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.console-hint__text {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+.console-hint__text strong { color: var(--color-text); font-weight: 500; }
+.console-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #a5b4fc;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 100px;
+  padding: 8px 16px;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.console-link svg { width: 14px; height: 14px; }
+.console-link:hover {
+  background: rgba(99,102,241,0.18);
+  border-color: rgba(99,102,241,0.35);
+  color: #c4b5fd;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .bm-card { padding: 28px 20px; }
+  .console-hint { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
 
 <script>
-	var base_url = "//farjs.net";
+  var base_url = "//farjs.net";
+  var injectorScript = "javascript:(function(){" +
+    "var s=document.createElement('SCRIPT');" +
+    "s.type='text/javascript';" +
+    "s.src='" + base_url + "/bookmarklets/injector_v1.js';" +
+    "document.getElementsByTagName('head')[0].appendChild(s);" +
+  "})()";
+
+  function copyBookmarklet() {
+    var txt = document.getElementById('bm_code_txt');
+    txt.select();
+    txt.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    var btn = document.getElementById('bm_copy_btn');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+    setTimeout(function() {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Code';
+    }, 2000);
+  }
+
+  window.onload = function() {
+    var linkEl = document.getElementById('bm_link');
+    linkEl.href = injectorScript;
+
+    var codeEl = document.getElementById('bm_code_txt');
+    codeEl.value = injectorScript;
+  };
 </script>
 </head>
 <body>
-	<script>
-		document.write("<a href=\"javascript:(function(){var _my_script=document.createElement('SCRIPT');_my_script.type='text/javascript';_my_script.src='" + base_url + "/bookmarklets/injector_v1.js';document.getElementsByTagName('head')[0].appendChild(_my_script);})()\">FarJS Injector</a>");
-	</script>
-	
-	<br>
-	To add bookmarklet on iPad, copy the code below, click on add bookmark, edit and paste the code.
-	<br>
-	<textarea style="width:100%; height:50px" id='txt'>
-	</textarea>	
-	
-	<script>
-		var obj = document.getElementById("txt");
-		obj.value = "javascript:(function(){var _my_script=document.createElement('SCRIPT');_my_script.type='text/javascript';_my_script.src='" + base_url + "/bookmarklets/injector_v1.js';document.getElementsByTagName('head')[0].appendChild(_my_script);})()";		
-	</script>	
+
+  <script>
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+    ga('create', 'UA-50394681-1', 'farjs.net');
+    ga('send', 'pageview');
+  </script>
+
+  <!-- Ambient orbs -->
+  <div class="orb orb--purple" aria-hidden="true"></div>
+  <div class="orb orb--blue" aria-hidden="true"></div>
+
+  <a class="help-link" href="//farjs.net/console/?tab=about" title="Documentation & Help">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>Help</span>
+  </a>
+
+  <div class="page-wrapper">
+
+    <header class="hero" style="padding-bottom: 32px;">
+      <a class="logo-mark" href="//farjs.net" style="text-decoration:none;">
+        <div class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="14" fill="url(#lg_bm)"/>
+            <path d="M12 16h24M12 24h14M12 32h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="36" cy="32" r="5" fill="#fff" opacity="0.95"/>
+            <defs>
+              <linearGradient id="lg_bm" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text-group">
+          <span class="logo-name">FarJS</span>
+          <span class="logo-version">Bookmarklet</span>
+        </div>
+      </a>
+    </header>
+
+    <main class="main-content">
+
+      <div class="bm-card">
+
+        <div class="bm-card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+
+        <h1 class="bm-card__title">Install FarJS Bookmarklet</h1>
+        <p class="bm-card__subtitle">
+          Add the injector once, then launch FarJS on any page with one tap.<br>
+          Drag it to your <strong>bookmarks bar</strong>, or copy the code for iPad/iPhone setup.
+        </p>
+
+        <!-- Drag button -->
+        <div class="bm-drag-area">
+          <a id="bm_link" href="#" class="bm-drag-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            FarJS Injector
+          </a>
+          <div class="bm-drag-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l4-4 4 4"/><path d="M9 5v13"/><path d="M19 15l-4 4-4-4"/><path d="M15 19V6"/></svg>
+            Drag to bookmarks bar
+          </div>
+        </div>
+
+        <!-- Or divider -->
+        <div class="bm-or">or copy code manually</div>
+
+        <!-- Code copy block -->
+        <p class="bm-code-label">Bookmarklet code</p>
+        <div class="bm-code-block">
+          <textarea id="bm_code_txt" spellcheck="false" autocorrect="off" readonly></textarea>
+          <button id="bm_copy_btn" onclick="copyBookmarklet()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Code
+          </button>
+        </div>
+        <p class="bm-code-note">
+          <strong>iPad / iPhone tip:</strong> create any bookmark, tap <strong>Edit</strong>, then replace its URL with this code.
+        </p>
+
+        <!-- How it works -->
+        <div class="bm-steps">
+          <p class="bm-steps__title">Quick setup</p>
+          <div class="step">
+            <span class="step__num">1</span>
+            <span class="step__text">Add <strong>FarJS Injector</strong> to bookmarks (drag on desktop, paste code on mobile).</span>
+          </div>
+          <div class="step">
+            <span class="step__num">2</span>
+            <span class="step__text">Open the page you want to debug, then tap the <strong>FarJS Injector</strong> bookmark.</span>
+          </div>
+          <div class="step">
+            <span class="step__num">3</span>
+            <span class="step__text">Open <a href="//farjs.net/console" style="color:#a5b4fc;">farjs.net/console</a> on desktop and enter the same <strong>passphrase</strong> to connect.</span>
+          </div>
+        </div>
+
+        <!-- Console link -->
+        <div class="console-hint">
+          <p class="console-hint__text">
+            Ready to go? Open the <strong>desktop debugging console</strong>.
+          </p>
+          <a href="//farjs.net/console" class="console-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Open Console
+          </a>
+        </div>
+
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
+            <rect width="20" height="20" rx="5" fill="url(#flg_bm)"/>
+            <path d="M5 7h10M5 10h6M5 13h8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="flg_bm" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          FarJS 2.0
+        </div>
+        <span class="footer-sep">·</span>
+        <span>Remote debugging console for mobile</span>
+        <span class="footer-sep">·</span>
+        <a href="mailto:toni.nichev@gmail.com">toni.nichev@gmail.com</a>
+      </div>
+    </footer>
+
+  </div>
+
 </body>
 </html>
