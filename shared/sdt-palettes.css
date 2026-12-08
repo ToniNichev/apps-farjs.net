@@ -1,0 +1,536 @@
+/* ============================================================
+   SwissDev.tools theme palettes, copied unchanged from
+   swissdev.tools/assets/shared.css so farjs.net matches SwissDev.tools.
+   Keep in sync when the palettes change there.
+   ============================================================ */
+:root {
+  --bg-base:       #1e1e2e;
+  --bg-panel:      #181825;
+  --bg-input:      #11111b;
+  --bg-float:      #252535;
+
+  --border:        #313244;
+  --border-hi:     #45475a;
+
+  --text:          #cdd6f4;
+  --text-sub:      #a6adc8;
+  --text-dim:      #8a8ea1; /* was #6c7086 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #45475a;
+
+  --accent:        #cba6f7;
+  --accent-faint:  rgba(203,166,247,0.08);
+  --accent-glow:   rgba(203,166,247,0.12);
+  --accent-soft:   rgba(203,166,247,0.15);
+  --accent-pop:    rgba(203,166,247,0.25);
+  --accent-bd:     rgba(203,166,247,0.20);
+  --accent-bd-hi:  rgba(203,166,247,0.50);
+
+  --out-color:     #a6e3a1;
+  --err-color:     #f38ba8;
+  --warn-color:    #f9e2af;
+
+  --stripe:        linear-gradient(90deg,#cba6f7 0%,#89b4fa 40%,#94e2d5 100%);
+  --drawer-shadow: 0 -12px 48px rgba(0,0,0,0.50);
+  --panel-shadow:  0  4px 24px rgba(0,0,0,0.30);
+
+  --tok-anchor:    #89b4fa;
+  --tok-quant:     #fab387;
+  --tok-group:     #f9e2af;
+  --tok-charclass: #a6e3a1;
+  --tok-escape:    #94e2d5;
+  --tok-special:   #f38ba8;
+  --tok-alt:       #cba6f7;
+  --tok-literal:   #cdd6f4;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Terminal (green phosphor) ── */
+[data-theme="terminal"] {
+  --bg-base:       #030d03;
+  --bg-panel:      #060f06;
+  --bg-input:      #020a02;
+  --bg-float:      #0a180a;
+
+  --border:        #0f3310;
+  --border-hi:     #1a5c1c;
+
+  --text:          #00ff41;
+  --text-sub:      #00cc33;
+  --text-dim:      #009527; /* was #007a20 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #004d14;
+
+  --accent:        #00e838;
+  --accent-faint:  rgba(0,232,56,0.07);
+  --accent-glow:   rgba(0,232,56,0.12);
+  --accent-soft:   rgba(0,232,56,0.15);
+  --accent-pop:    rgba(0,232,56,0.28);
+  --accent-bd:     rgba(0,232,56,0.25);
+  --accent-bd-hi:  rgba(0,232,56,0.65);
+
+  --out-color:     #00ff41;
+  --err-color:     #ff4040;
+  --warn-color:    #ff9900;
+
+  --stripe:        linear-gradient(90deg,#00ff41 0%,#00cc33 55%,#009922 100%);
+  --drawer-shadow: 0 -12px 48px rgba(0,60,0,0.80);
+  --panel-shadow:  0  4px 24px rgba(0,60,0,0.40);
+
+  --tok-anchor:    #00aaff;
+  --tok-quant:     #ff9900;
+  --tok-group:     #ffcc00;
+  --tok-charclass: #00ff41;
+  --tok-escape:    #00ffcc;
+  --tok-special:   #ff4040;
+  --tok-alt:       #00e838;
+  --tok-literal:   #00ff41;
+
+  --ui-font:   'JetBrains Mono', monospace;
+  --code-font: 'JetBrains Mono', monospace;
+}
+
+/* ── Light ── */
+[data-theme="light"] {
+  --bg-base:       #f4f5fb;
+  --bg-panel:      #ffffff;
+  --bg-input:      #f8f9fd;
+  --bg-float:      #eef0f8;
+
+  --border:        #dde1ee;
+  --border-hi:     #bcc2d6;
+
+  --text:          #1e1f30;
+  --text-sub:      #4b5068;
+  --text-dim:      #656a8b; /* was #7c81a0 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #b0b5cc;
+
+  --accent:        #6366f1;
+  --accent-faint:  rgba(99,102,241,0.06);
+  --accent-glow:   rgba(99,102,241,0.11);
+  --accent-soft:   rgba(99,102,241,0.14);
+  --accent-pop:    rgba(99,102,241,0.22);
+  --accent-bd:     rgba(99,102,241,0.25);
+  --accent-bd-hi:  rgba(99,102,241,0.55);
+
+  --out-color:     #059669;
+  --err-color:     #dc2626;
+  --warn-color:    #d97706;
+
+  --stripe:        linear-gradient(90deg,#6366f1 0%,#8b5cf6 50%,#06b6d4 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.10);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.08);
+
+  --tok-anchor:    #3b82f6;
+  --tok-quant:     #ea580c;
+  --tok-group:     #d97706;
+  --tok-charclass: #059669;
+  --tok-escape:    #0891b2;
+  --tok-special:   #dc2626;
+  --tok-alt:       #6366f1;
+  --tok-literal:   #1e1f30;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Nord ── */
+[data-theme="nord"] {
+  --bg-base:       #2e3440;
+  --bg-panel:      #272b35;
+  --bg-input:      #20242c;
+  --bg-float:      #3b4252;
+
+  --border:        #434c5e;
+  --border-hi:     #4c566a;
+
+  --text:          #eceff4;
+  --text-sub:      #d8dee9;
+  --text-dim:      #a6b1c2; /* was #8190a8 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #4c566a;
+
+  --accent:        #88c0d0;
+  --accent-faint:  rgba(136,192,208,0.08);
+  --accent-glow:   rgba(136,192,208,0.12);
+  --accent-soft:   rgba(136,192,208,0.15);
+  --accent-pop:    rgba(136,192,208,0.25);
+  --accent-bd:     rgba(136,192,208,0.20);
+  --accent-bd-hi:  rgba(136,192,208,0.50);
+
+  --out-color:     #a3be8c;
+  --err-color:     #bf616a;
+  --warn-color:    #ebcb8b;
+
+  --stripe:        linear-gradient(90deg,#88c0d0 0%,#81a1c1 40%,#b48ead 100%);
+  --drawer-shadow: 0 -12px 48px rgba(0,0,0,0.50);
+  --panel-shadow:  0  4px 24px rgba(0,0,0,0.30);
+
+  --tok-anchor:    #81a1c1;
+  --tok-quant:     #d08770;
+  --tok-group:     #ebcb8b;
+  --tok-charclass: #a3be8c;
+  --tok-escape:    #8fbcbb;
+  --tok-special:   #bf616a;
+  --tok-alt:       #b48ead;
+  --tok-literal:   #eceff4;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Gruvbox ── */
+[data-theme="gruvbox"] {
+  --bg-base:       #282828;
+  --bg-panel:      #1d2021;
+  --bg-input:      #161819;
+  --bg-float:      #3c3836;
+
+  --border:        #504945;
+  --border-hi:     #665c54;
+
+  --text:          #ebdbb2;
+  --text-sub:      #d5c4a1;
+  --text-dim:      #b0a28f; /* was #a89984 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #665c54;
+
+  --accent:        #fe8019;
+  --accent-faint:  rgba(254,128,25,0.08);
+  --accent-glow:   rgba(254,128,25,0.12);
+  --accent-soft:   rgba(254,128,25,0.15);
+  --accent-pop:    rgba(254,128,25,0.25);
+  --accent-bd:     rgba(254,128,25,0.20);
+  --accent-bd-hi:  rgba(254,128,25,0.50);
+
+  --out-color:     #b8bb26;
+  --err-color:     #fb4934;
+  --warn-color:    #fabd2f;
+
+  --stripe:        linear-gradient(90deg,#fe8019 0%,#fabd2f 50%,#b8bb26 100%);
+  --drawer-shadow: 0 -12px 48px rgba(0,0,0,0.55);
+  --panel-shadow:  0  4px 24px rgba(0,0,0,0.35);
+
+  --tok-anchor:    #83a598;
+  --tok-quant:     #fe8019;
+  --tok-group:     #fabd2f;
+  --tok-charclass: #b8bb26;
+  --tok-escape:    #8ec07c;
+  --tok-special:   #fb4934;
+  --tok-alt:       #d3869b;
+  --tok-literal:   #ebdbb2;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Synthwave ── */
+[data-theme="synthwave"] {
+  --bg-base:       #241b2f;
+  --bg-panel:      #1a1326;
+  --bg-input:      #120d1c;
+  --bg-float:      #34294f;
+
+  --border:        #4d3b6b;
+  --border-hi:     #6b4f96;
+
+  --text:          #f4eee4;
+  --text-sub:      #cdb6e0;
+  --text-dim:      #a58fbd; /* was #9379b0 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #5c4878;
+
+  --accent:        #ff2e97;
+  --accent-faint:  rgba(255,46,151,0.08);
+  --accent-glow:   rgba(255,46,151,0.12);
+  --accent-soft:   rgba(255,46,151,0.15);
+  --accent-pop:    rgba(255,46,151,0.25);
+  --accent-bd:     rgba(255,46,151,0.20);
+  --accent-bd-hi:  rgba(255,46,151,0.55);
+
+  --out-color:     #05ffa1;
+  --err-color:     #ff5277;
+  --warn-color:    #ffd319;
+
+  --stripe:        linear-gradient(90deg,#ff2e97 0%,#7b5cff 50%,#00e0ff 100%);
+  --drawer-shadow: 0 -12px 48px rgba(255,46,151,0.25);
+  --panel-shadow:  0  4px 24px rgba(123,92,255,0.25);
+
+  --tok-anchor:    #00e0ff;
+  --tok-quant:     #ff9d00;
+  --tok-group:     #ffd319;
+  --tok-charclass: #05ffa1;
+  --tok-escape:    #7b5cff;
+  --tok-special:   #ff5277;
+  --tok-alt:       #ff2e97;
+  --tok-literal:   #f4eee4;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Slate (neutral mid-gray, between the dark themes and Light) ── */
+[data-theme="slate"] {
+  --bg-base:       #3b3f46;
+  --bg-panel:      #34383e;
+  --bg-input:      #2c2f35;
+  --bg-float:      #454a52;
+
+  --border:        #4b5058;
+  --border-hi:     #5c626b;
+
+  --text:          #e8eaed;
+  --text-sub:      #bcc1c9;
+  --text-dim:      #b6bbc1; /* was #8a919c — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #5c626b;
+
+  --accent:        #7aa2c9;
+  --accent-faint:  rgba(122,162,201,0.08);
+  --accent-glow:   rgba(122,162,201,0.12);
+  --accent-soft:   rgba(122,162,201,0.15);
+  --accent-pop:    rgba(122,162,201,0.25);
+  --accent-bd:     rgba(122,162,201,0.20);
+  --accent-bd-hi:  rgba(122,162,201,0.50);
+
+  --out-color:     #8fbf8f;
+  --err-color:     #e08a8a;
+  --warn-color:    #e0bc7a;
+
+  --stripe:        linear-gradient(90deg,#7aa2c9 0%,#93b6d6 50%,#a8c4d9 100%);
+  --drawer-shadow: 0 -12px 48px rgba(0,0,0,0.45);
+  --panel-shadow:  0  4px 24px rgba(0,0,0,0.28);
+
+  --tok-anchor:    #7aa2c9;
+  --tok-quant:     #d9a066;
+  --tok-group:     #d9c166;
+  --tok-charclass: #8fbf8f;
+  --tok-escape:    #7ec9c2;
+  --tok-special:   #e08a8a;
+  --tok-alt:       #b39ddb;
+  --tok-literal:   #e8eaed;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Solarized Light (Ethan Schoonover's palette) ── */
+[data-theme="solarized-light"] {
+  --bg-base:       #fdf6e3;
+  --bg-panel:      #f7f0dc;
+  --bg-input:      #fdf6e3;
+  --bg-float:      #eee8d5;
+
+  --border:        #d3cbb7;
+  --border-hi:     #b8ae95;
+
+  --text:          #073642;
+  --text-sub:      #546a70; /* was #586e75 — raised to 4.5:1 (WCAG AA) */
+  --text-dim:      #5b6a6c; /* was #839496 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #a9a28c;
+
+  --accent:        #268bd2;
+  --accent-faint:  rgba(38,139,210,0.06);
+  --accent-glow:   rgba(38,139,210,0.11);
+  --accent-soft:   rgba(38,139,210,0.14);
+  --accent-pop:    rgba(38,139,210,0.22);
+  --accent-bd:     rgba(38,139,210,0.25);
+  --accent-bd-hi:  rgba(38,139,210,0.55);
+
+  --out-color:     #859900;
+  --err-color:     #dc322f;
+  --warn-color:    #b58900;
+
+  --stripe:        linear-gradient(90deg,#268bd2 0%,#2aa198 50%,#859900 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.08);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.06);
+
+  --tok-anchor:    #268bd2;
+  --tok-quant:     #cb4b16;
+  --tok-group:     #b58900;
+  --tok-charclass: #859900;
+  --tok-escape:    #2aa198;
+  --tok-special:   #dc322f;
+  --tok-alt:       #6c71c4;
+  --tok-literal:   #073642;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── GitHub Light ── */
+[data-theme="github-light"] {
+  --bg-base:       #ffffff;
+  --bg-panel:      #f6f8fa;
+  --bg-input:      #ffffff;
+  --bg-float:      #f6f8fa;
+
+  --border:        #d0d7de;
+  --border-hi:     #afb8c1;
+
+  --text:          #1f2328;
+  --text-sub:      #57606a;
+  --text-dim:      #68717c; /* was #8c959f — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #b6bcc4;
+
+  --accent:        #0969da;
+  --accent-faint:  rgba(9,105,218,0.06);
+  --accent-glow:   rgba(9,105,218,0.10);
+  --accent-soft:   rgba(9,105,218,0.13);
+  --accent-pop:    rgba(9,105,218,0.20);
+  --accent-bd:     rgba(9,105,218,0.25);
+  --accent-bd-hi:  rgba(9,105,218,0.55);
+
+  --out-color:     #1a7f37;
+  --err-color:     #cf222e;
+  --warn-color:    #9a6700;
+
+  --stripe:        linear-gradient(90deg,#0969da 0%,#8250df 50%,#1a7f37 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.10);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.08);
+
+  --tok-anchor:    #0969da;
+  --tok-quant:     #953800;
+  --tok-group:     #9a6700;
+  --tok-charclass: #1a7f37;
+  --tok-escape:    #1b7c83;
+  --tok-special:   #cf222e;
+  --tok-alt:       #8250df;
+  --tok-literal:   #1f2328;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── One Light (Atom/VS Code) ── */
+[data-theme="one-light"] {
+  --bg-base:       #fafafa;
+  --bg-panel:      #eaeaeb;
+  --bg-input:      #f0f0f1;
+  --bg-float:      #e5e5e6;
+
+  --border:        #d3d3d4;
+  --border-hi:     #bcbcbe;
+
+  --text:          #383a42;
+  --text-sub:      #5c5e66;
+  --text-dim:      #64656c; /* was #a0a1a7 — raised to 4.5:1 contrast (WCAG AA) on this theme's backgrounds */
+  --text-min:      #c8c9cc;
+
+  --accent:        #4078f2;
+  --accent-faint:  rgba(64,120,242,0.06);
+  --accent-glow:   rgba(64,120,242,0.10);
+  --accent-soft:   rgba(64,120,242,0.14);
+  --accent-pop:    rgba(64,120,242,0.22);
+  --accent-bd:     rgba(64,120,242,0.25);
+  --accent-bd-hi:  rgba(64,120,242,0.55);
+
+  --out-color:     #50a14f;
+  --err-color:     #e45649;
+  --warn-color:    #c18401;
+
+  --stripe:        linear-gradient(90deg,#4078f2 0%,#a626a4 50%,#0184bc 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.10);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.07);
+
+  --tok-anchor:    #4078f2;
+  --tok-quant:     #986801;
+  --tok-group:     #c18401;
+  --tok-charclass: #50a14f;
+  --tok-escape:    #0184bc;
+  --tok-special:   #e45649;
+  --tok-alt:       #a626a4;
+  --tok-literal:   #383a42;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+
+/* ── High Contrast — light, high contrast. Every text level stays readable
+   (WCAG): main text 16-19:1, secondary 7.9:1+, faintest 5.1:1+ — unlike
+   the softer light themes above, whose dimmest grays drop below 3:1. ── */
+[data-theme="high-contrast"] {
+  --bg-base:       #ffffff;
+  --bg-panel:      #f2f2f2;
+  --bg-input:      #ffffff;
+  --bg-float:      #f7f7f7;
+
+  --border:        #767676;
+  --border-hi:     #333333;
+
+  --text:          #000000;
+  --text-sub:      #1f1f1f;
+  --text-dim:      #3d3d3d;
+  --text-min:      #595959;
+
+  --accent:        #0033b3;
+  --accent-faint:  rgba(0,51,179,0.07);
+  --accent-glow:   rgba(0,51,179,0.12);
+  --accent-soft:   rgba(0,51,179,0.15);
+  --accent-pop:    rgba(0,51,179,0.24);
+  --accent-bd:     rgba(0,51,179,0.45);
+  --accent-bd-hi:  rgba(0,51,179,0.80);
+
+  --out-color:     #00600f;
+  --err-color:     #b30000;
+  --warn-color:    #7a4d00;
+
+  --stripe:        linear-gradient(90deg,#0033b3 0%,#6a1b9a 50%,#00600f 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.14);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.12);
+
+  --tok-anchor:    #0033b3;
+  --tok-quant:     #8a3a00;
+  --tok-group:     #6b4e00;
+  --tok-charclass: #00600f;
+  --tok-escape:    #005f73;
+  --tok-special:   #b30000;
+  --tok-alt:       #6a1b9a;
+  --tok-literal:   #000000;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Paper — light, high contrast. Every text level stays readable
+   (WCAG): main text 16-19:1, secondary 7.9:1+, faintest 5.1:1+ — unlike
+   the softer light themes above, whose dimmest grays drop below 3:1. ── */
+[data-theme="paper"] {
+  --bg-base:       #fbfaf6;
+  --bg-panel:      #f1efe7;
+  --bg-input:      #fffefb;
+  --bg-float:      #f6f4ec;
+
+  --border:        #8c8a80;
+  --border-hi:     #55534c;
+
+  --text:          #121212;
+  --text-sub:      #2b2a27;
+  --text-dim:      #4a4843;
+  --text-min:      #66645d;
+
+  --accent:        #00585c;
+  --accent-faint:  rgba(0,88,92,0.07);
+  --accent-glow:   rgba(0,88,92,0.12);
+  --accent-soft:   rgba(0,88,92,0.15);
+  --accent-pop:    rgba(0,88,92,0.24);
+  --accent-bd:     rgba(0,88,92,0.45);
+  --accent-bd-hi:  rgba(0,88,92,0.80);
+
+  --out-color:     #2e6a10;
+  --err-color:     #a51d1d;
+  --warn-color:    #7a4f00;
+
+  --stripe:        linear-gradient(90deg,#00585c 0%,#6b2c8f 50%,#8b3d00 100%);
+  --drawer-shadow: 0 -4px 24px rgba(0,0,0,0.14);
+  --panel-shadow:  0  2px 12px rgba(0,0,0,0.12);
+
+  --tok-anchor:    #00585c;
+  --tok-quant:     #8b3d00;
+  --tok-group:     #6e5500;
+  --tok-charclass: #2e6a10;
+  --tok-escape:    #0b5f86;
+  --tok-special:   #a51d1d;
+  --tok-alt:       #6b2c8f;
+  --tok-literal:   #121212;
+
+  --ui-font:   'Inter', system-ui, -apple-system, sans-serif;
+  --code-font: 'JetBrains Mono', 'Fira Code', monospace;
+}

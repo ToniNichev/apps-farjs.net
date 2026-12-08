@@ -84,6 +84,86 @@
   gap: 8px;
 }
 
+/* ─── HTML Editor (DevTools-like) ───────────────────────────────────── */
+.html-editor {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+}
+
+.html-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.html-editor__header strong {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.html-editor__header span {
+  color: var(--text-faint);
+  font-size: 0.76rem;
+}
+
+.html-editor__header kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.html-editor__textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  padding: 12px 14px;
+  outline: none;
+  tab-size: 2;
+}
+
+.html-editor__textarea:focus {
+  border-color: rgba(99,102,241,0.45);
+  box-shadow: 0 0 0 2px rgba(99,102,241,0.12);
+}
+
+.html-editor__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn.btn-primary {
+  color: #c7d2fe;
+  border-color: rgba(99,102,241,0.4);
+  background: rgba(99,102,241,0.16);
+}
+
+.btn.btn-primary:hover {
+  color: #e0e7ff;
+  border-color: rgba(99,102,241,0.55);
+  background: rgba(99,102,241,0.24);
+}
+
 /* ─── Buttons (override global for component context) ───────────────── */
 .btn {
   display: inline-flex;

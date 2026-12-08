@@ -47,7 +47,7 @@ else {
 <meta name="keywords" content="FarJS proxy, mobile debug proxy, remote debugging proxy, JavaScript debugging mobile">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
 <meta name="author" content="FarJS">
-<meta name="theme-color" content="#6366f1">
+<meta name="theme-color" content="#181825">
 <link rel="canonical" href="https://farjs.net/proxy/">
 
 <meta property="og:type" content="website">
@@ -77,9 +77,14 @@ else {
 }
 </script>
 
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="../main.css?v=8" rel="stylesheet" />
-<script src="../shared/theme-switcher.js"></script>
+<script>
+(function(){
+  var t = localStorage.getItem('sdt_theme') || 'dark';
+  if (t !== 'dark') document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 
 <style>
 /* ── Proxy-page overrides ──────────────────────────────────────────── */
@@ -173,16 +178,6 @@ else {
   opacity: 0.95;
 }
 .go-btn:active { transform: translateY(0); }
-
-/* Terminal theme: dark text on bright green button */
-[data-theme="forest"] .go-btn {
-  color: #010c01;
-  box-shadow: 0 4px 20px rgba(51,255,87,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
-}
-[data-theme="forest"] .go-btn:hover {
-  color: #010c01;
-  box-shadow: 0 8px 28px rgba(51,255,87,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
-}
 
 /* ── Steps ─────────────────────────────────────────────────────────── */
 .steps {
@@ -295,9 +290,32 @@ else {
   .console-hint { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 </style>
+<link href="../shared/sdt-palettes.css?v=1" rel="stylesheet" />
+<link href="../shared/sdt-chrome.css?v=1" rel="stylesheet" />
+<link href="../shared/sdt-site.css?v=1" rel="stylesheet" />
 </head>
 
 <body>
+
+  <div id="top">
+    <a href="/" class="sdt_brand" title="FarJS Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>FarJS</span>
+    </a>
+    <span class="sdt_nav_sep" aria-hidden="true"></span>
+    <nav class="tool_nav">
+      <a href="/" class="tool_nav_item">Home</a>
+      <a href="/proxy/" class="tool_nav_item active">Quick Start</a>
+      <a href="/bookmarklets/" class="tool_nav_item">Bookmarklet</a>
+      <a href="/console/" class="tool_nav_item">Console</a>
+      <a href="/console/?tab=about" class="tool_nav_item">Docs</a>
+    </nav>
+    <a href="https://swissdev.tools/" class="sdt_home_link" title="More developer tools on SwissDev.tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>SwissDev.tools</span>
+    </a>
+  </div>
+
 
   <script>
     (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
@@ -322,17 +340,7 @@ else {
     <header class="hero" style="padding-bottom: 32px;">
       <a class="logo-mark" href="//farjs.net" style="text-decoration:none;">
         <div class="logo-icon">
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="48" height="48" rx="14" fill="url(#lg2)"/>
-            <path d="M12 16h24M12 24h14M12 32h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="36" cy="32" r="5" fill="#fff" opacity="0.95"/>
-            <defs>
-              <linearGradient id="lg2" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#6366f1"/>
-                <stop offset="1" stop-color="#a855f7"/>
-              </linearGradient>
-            </defs>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
         <div class="logo-text-group">
           <span class="logo-name">FarJS</span>
@@ -395,7 +403,7 @@ else {
           </div>
           <div class="step">
             <span class="step__num">3</span>
-            <span class="step__text">On your <strong>desktop</strong>, open <a href="//farjs.net/console" style="color:#a5b4fc;">farjs.net/console</a> and enter the <strong>same passphrase</strong> to pair.</span>
+            <span class="step__text">On your <strong>desktop</strong>, open <a href="//farjs.net/console">farjs.net/console</a> and enter the <strong>same passphrase</strong> to pair.</span>
           </div>
         </div>
 
@@ -413,29 +421,32 @@ else {
 
     </main>
 
-    <footer class="footer">
-      <div class="footer-inner">
-        <div class="footer-logo">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
-            <rect width="20" height="20" rx="5" fill="url(#flg2)"/>
-            <path d="M5 7h10M5 10h6M5 13h8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-            <defs>
-              <linearGradient id="flg2" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/>
-              </linearGradient>
-            </defs>
-          </svg>
-          FarJS 2.0
-        </div>
-        <span class="footer-sep">·</span>
-        <span>Remote debugging console for mobile</span>
-        <span class="footer-sep">·</span>
-        <a href="mailto:toni.nichev@gmail.com">toni.nichev@gmail.com</a>
-      </div>
-    </footer>
-
   </div>
 
+
+  <div id="bottom">
+    <a href="/" class="brand">FarJS</a>
+    <span class="footer_sep">&mdash;</span>
+    <a href="https://swissdev.tools/" class="footer_link">SwissDev.tools</a>
+    <span class="footer_sep">&middot;</span>
+    <a href="https://toni-develops.com" target="_blank" rel="noopener" class="footer_link">toni-develops.com</a>
+    <div class="theme_switcher">
+      <button class="theme_btn" data-theme="dark" title="Dark theme"></button>
+      <button class="theme_btn" data-theme="terminal" title="Terminal theme"></button>
+      <button class="theme_btn" data-theme="light" title="Light theme"></button>
+      <button class="theme_btn" data-theme="nord" title="Nord theme"></button>
+      <button class="theme_btn" data-theme="gruvbox" title="Gruvbox theme"></button>
+      <button class="theme_btn" data-theme="synthwave" title="Synthwave theme"></button>
+      <button class="theme_btn" data-theme="slate" title="Slate theme"></button>
+      <button class="theme_btn" data-theme="solarized-light" title="Solarized Light theme"></button>
+      <button class="theme_btn" data-theme="github-light" title="GitHub Light theme"></button>
+      <button class="theme_btn" data-theme="one-light" title="One Light theme"></button>
+      <button class="theme_btn" data-theme="high-contrast" title="High Contrast theme"></button>
+      <button class="theme_btn" data-theme="paper" title="Paper theme"></button>
+    </div>
+  </div>
+
+<script src="../shared/sdt-theme-switcher.js?v=1"></script>
 </body>
 </html>
 <?php	

@@ -12,11 +12,11 @@
             (function() {
                 var scripts = [
                     '//' + FarJS_Config.baseURL + '/socket.io/socket.io.js',
-                    'VCNavTabs.js',
+                    'VCNavTabs.js?v=2',
                     '../shared/farjs_messages.js',
                     '../shared/dependencies/motleyscript/motleycolorize.js',
-                    'DrawDomTree_Console.js',
-                    'console.js'
+                    'DrawDomTree_Console.js?v=13',
+                    'console.js?v=12'
                 ];
                 var idx = 0;
 
@@ -55,13 +55,21 @@
         </script>
 
 
-        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <link href="css/global.css?v=10" rel="stylesheet" type="text/css" />
-        <script src="../shared/theme-switcher.js"></script>
-        <link href="css/DrawDomTree.css?v=4" rel="stylesheet" type="text/css" />
-        <link href="css/components.css?v=2" rel="stylesheet" type="text/css" />
-        <link href="css/messages.css?v=3" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <link href="css/global.css?v=15" rel="stylesheet" type="text/css" />
+        <script>
+            (function(){
+                var t = localStorage.getItem('sdt_theme') || 'dark';
+                if (t !== 'dark') document.documentElement.setAttribute('data-theme', t);
+            })();
+        </script>
+        <link href="css/DrawDomTree.css?v=13" rel="stylesheet" type="text/css" />
+        <link href="css/components.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="css/messages.css?v=4" rel="stylesheet" />
         <link href="../shared/dependencies/motleyscript/motleyscript.css" rel="stylesheet" />
+        <link href="../shared/sdt-palettes.css?v=1" rel="stylesheet" type="text/css" />
+        <link href="../shared/sdt-chrome.css?v=1" rel="stylesheet" type="text/css" />
+        <link href="css/swissdev-themes.css?v=2" rel="stylesheet" type="text/css" />
 
         <title>FarJS Console — Remote JavaScript, HTML &amp; CSS Debugger</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -69,7 +77,7 @@
         <meta name="keywords" content="FarJS console, remote JavaScript console, mobile DOM inspector, remote CSS editor, webview debugging">
         <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
         <meta name="author" content="FarJS">
-        <meta name="theme-color" content="#6366f1">
+        <meta name="theme-color" content="#181825">
         <link rel="canonical" href="https://farjs.net/console/">
 
         <meta property="og:type" content="website">
@@ -122,14 +130,11 @@
 		<div id="wrapper">
 		    <!--  Top Bar  -->
 		    <div id="top">
-		        <a href="//farjs.net" id="console_logo" title="FarJS Home" style="display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 10px;text-decoration:none;border-right:1px solid rgba(255,255,255,0.06);margin-right:4px;height:100%;flex-shrink:0;">
-		            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;flex-shrink:0;">
-		                <rect width="28" height="28" rx="7" fill="url(#clg)"/>
-		                <path d="M7 9h14M7 14h8M7 19h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-		                <defs><linearGradient id="clg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
-		            </svg>
-		            <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#eeeef5;letter-spacing:-0.01em;">FarJS</span>
+		        <a href="//farjs.net" id="console_logo" class="sdt_brand" title="FarJS Home">
+		            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+		            <span>FarJS</span>
 		        </a>
+		        <span class="sdt_nav_sep" aria-hidden="true"></span>
 				<ul class="VCNavTabs">
 					<li class="active"><a href="#">JS Console</a></li>
 					<li><a href="#">HTML Elements</a></li>
@@ -138,6 +143,10 @@
 					<li><a href="#">About</a></li>
 				</ul>
 				<div id="socket_notice" class="socket-notice is-hidden" aria-live="polite"></div>
+				<a href="https://swissdev.tools/" class="sdt_home_link" title="More developer tools on SwissDev.tools">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+					<span>SwissDev.tools</span>
+				</a>
 		    </div>
 
 		    <!--  ####################################### -->
@@ -158,6 +167,9 @@
 							<a class="btn" href="#" onclick="clearConsole()" title="Clear console output.">
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
 								Clear
+							</a>
+							<a class="btn" id="console_pretty_toggle" href="#" title="Toggle pretty formatting for structured console logs.">
+								Pretty JSON: On
 							</a>
 						</div>
 						<div class="toolbar-right">
@@ -210,7 +222,7 @@
 						<div class='left_menu'>
 							<ul>
 								<li><a class="btn" href="#" onclick="drawDomTree.requestRedrawDomTree();" title="Reload the DOM tree.">Reload</a></li>
-								<li><a class="btn" href="#" onclick="editTag()" title="Edit selected tags HTML.">Edit</a></li>
+								<li><a id="btn_edit_selected_tag" class="btn" href="#" onclick="editTag()" title="Edit selected tag HTML." aria-disabled="true">Edit HTML</a></li>
 							</ul>
 							
 							<a href="#" class="tooltip">
@@ -221,21 +233,24 @@
 							        
 							        <p><i>After your device is connected, you can inspect and edit the page just like in browser dev tools.</i></p> 
 									
-									- Double-click a node to expand or collapse the DOM tree.<br>
+									- Click once to expand or collapse a node in the DOM tree.<br>
+									- Double-click a node to open <code>Edit HTML</code> quickly.<br>
 									- Use the <code>Edit</code> button on the left to update HTML for the selected element.<br>
-									- Click any CSS property on the right to edit it, or use <code>+</code> to add a new rule.<br>
+									- Click any CSS value on the right to edit it, or use <code>+ CSS</code> to jump to an inline new rule row.<br>
 							        </span>
 							
 							</a>								
 						</div>
 						<div class='right_menu'>
 							<ul>
-								<li><a class="btn" href="#" onclick="addCSSProperty()" title="Add CSS property to selected tag.">+</a></li>
+								<li><a id="btn_add_css_property" class="btn" href="#" onclick="addCSSProperty()" title="Add CSS property to selected tag." aria-disabled="true">+ CSS</a></li>
 								<li><a class="btn" href="#">A</a></li>
 							</ul>
 						</div>
 
 						<div class="clear"></div>
+						<div id="dom_edit_hint" class="dom-edit-hint">Select an element in the DOM tree to unlock HTML and CSS editing.</div>
+						<div id="dom_tree_status" class="dom-tree-status is-hidden" aria-live="polite"></div>
 						<div id="DrawDomTree_inspector">
 							<div id="DrawDomTree_body">Connect your mobile device and the HTML Elements will appear here. If you already connected the device, wait a few moments to load the DOM tree.</div>
 							<div id="DrawDomTree_styles"></div>
@@ -245,7 +260,37 @@
 
 		    	<!--  ################# Events inspector pannel ###################### -->
 			    <div id="events_inspector">
-			    	Not implemented yet!
+			    	<div class="events-panel">
+			    		<div class="events-toolbar">
+			    			<strong class="events-title">Live Events</strong>
+			    			<button type="button" id="events_toggle_btn" class="btn">Start</button>
+			    			<button type="button" id="events_pause_btn" class="btn">Pause</button>
+			    			<button type="button" id="events_clear_btn" class="btn">Clear</button>
+			    			<button type="button" id="events_export_btn" class="btn">Export JSON</button>
+			    			<label class="events-target-toggle">
+			    				<input id="events_target_only" type="checkbox">
+			    				Selected element only
+			    			</label>
+			    			<input id="events_filter" class="events-filter" type="text" placeholder="Filter (e.g. click, input, #id)">
+			    			<span id="events_counter" class="events-counter">0 / 0</span>
+			    		</div>
+			    		<div class="events-types" id="events_types">
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="click" checked>click</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="dblclick" checked>dblclick</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="mouseover" checked>mouseover</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="mouseout" checked>mouseout</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="input" checked>input</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="change" checked>change</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="submit" checked>submit</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="focus" checked>focus</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="blur" checked>blur</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="keydown" checked>keydown</label>
+			    			<label><input type="checkbox" class="events-type-toggle" data-type="keyup" checked>keyup</label>
+			    		</div>
+			    		<div id="events_stream" class="events-stream" aria-live="polite">
+			    			<div class="events-empty">Start event stream to see page interactions from the connected device.</div>
+			    		</div>
+			    	</div>
 				</div>
 
 		    	<!--  ################# Generated Source Code inspector pannel ###################### -->
@@ -262,7 +307,7 @@
 
 			    		<div class="docs-header">
 			    			<div class="docs-header__icon">
-			    				<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="14" fill="url(#dlg)"/><path d="M12 16h24M12 24h14M12 32h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="32" r="5" fill="#fff" opacity="0.95"/><defs><linearGradient id="dlg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+			    				<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="14" fill="url(#dlg)"/><path d="M12 16h24M12 24h14M12 32h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="32" r="5" fill="#fff" opacity="0.95"/><defs><linearGradient id="dlg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--tok-anchor)"/></linearGradient></defs></svg>
 			    			</div>
 			    			<h1 class="docs-header__title">FarJS 2.0 &mdash; Documentation</h1>
 			    			<p class="docs-header__sub">Remote JavaScript, HTML &amp; CSS debugger for any device &mdash; no cables, no native tools required.</p>
@@ -406,13 +451,24 @@
 		    <!--  Bottom Section 						  -->
 		    <!--  ####################################### -->
 		    <div id="bottom">
-		      <div>
-		        <a href="//farjs.net" style="display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--text-muted);">
-		          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" width="14" height="14" style="flex-shrink:0;"><rect width="16" height="16" rx="4" fill="url(#blg_footer)"/><path d="M4 5.5h8M4 8h5M4 10.5h6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><defs><linearGradient id="blg_footer" x1="0" y1="0" x2="16" y2="16" gradientUnits="userSpaceOnUse"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
-		          FarJS
-		        </a>
-		        &nbsp;·&nbsp; Remote JavaScript, CSS &amp; HTML debugger &nbsp;·&nbsp;
-		        <a href="mailto:toni.nichev@gmail.com">toni.nichev@gmail.com</a>
+		      <a href="//farjs.net" class="brand">FarJS</a>
+		      <span class="footer_sep">&mdash;</span>
+		      <a href="https://swissdev.tools/" class="footer_link">SwissDev.tools</a>
+		      <span class="footer_sep">&middot;</span>
+		      <a href="https://toni-develops.com" target="_blank" rel="noopener" class="footer_link">toni-develops.com</a>
+		      <div class="theme_switcher">
+		        <button class="theme_btn" data-theme="dark" title="Dark theme"></button>
+		        <button class="theme_btn" data-theme="terminal" title="Terminal theme"></button>
+		        <button class="theme_btn" data-theme="light" title="Light theme"></button>
+		        <button class="theme_btn" data-theme="nord" title="Nord theme"></button>
+		        <button class="theme_btn" data-theme="gruvbox" title="Gruvbox theme"></button>
+		        <button class="theme_btn" data-theme="synthwave" title="Synthwave theme"></button>
+		        <button class="theme_btn" data-theme="slate" title="Slate theme"></button>
+		        <button class="theme_btn" data-theme="solarized-light" title="Solarized Light theme"></button>
+		        <button class="theme_btn" data-theme="github-light" title="GitHub Light theme"></button>
+		        <button class="theme_btn" data-theme="one-light" title="One Light theme"></button>
+		        <button class="theme_btn" data-theme="high-contrast" title="High Contrast theme"></button>
+		        <button class="theme_btn" data-theme="paper" title="Paper theme"></button>
 		      </div>
 		    </div>
 		</div>
@@ -432,5 +488,6 @@
 			<div id="big_box" class='boxes big_box'>
 			</div>
 		</div>
+		<script src="../shared/sdt-theme-switcher.js?v=1"></script>
     </body>
 </html>

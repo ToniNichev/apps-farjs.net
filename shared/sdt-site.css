@@ -1,0 +1,238 @@
+/* ============================================================
+   farjs.net landing pages (home, proxy, bookmarklets) — SwissDev.tools look.
+   Load after main.css and the page's own <style>, together with
+   sdt-palettes.css and sdt-chrome.css.
+   ============================================================ */
+
+/* ── main.css tokens → SwissDev palette ── */
+:root {
+  --color-bg:           var(--bg-base);
+  --color-surface:      var(--bg-panel);
+  --color-surface-2:    var(--bg-float);
+  --color-surface-3:    color-mix(in srgb, var(--text) 7%, var(--bg-float));
+  --color-border:       var(--border);
+  --color-border-hover: var(--border-hi);
+  --color-primary:      var(--accent);
+  --color-primary-dim:  var(--accent-soft);
+  --color-accent:       var(--accent);
+  --color-green:        var(--out-color);
+  --color-green-dim:    color-mix(in srgb, var(--out-color) 12%, transparent);
+  --color-text:         var(--text);
+  --color-text-muted:   var(--text-sub);
+  --color-text-faint:   var(--text-dim);
+
+  --font-display: var(--ui-font);
+  --font-sans:    var(--ui-font);
+  --font-mono:    var(--code-font);
+
+  --radius-sm: 7px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --transition: 0.15s ease;
+}
+
+/* ── Page shell: header / scrolling content / footer, like SwissDev ── */
+html { font-size: 15px; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+#top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-shrink: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+#bottom {
+  flex-shrink: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.page-wrapper { flex: 1; min-height: 0; width: 100%; max-width: 720px; }
+
+/* SwissDev is flat: no glowing orbs or floating help pill (Docs is in the nav) */
+.orb, .help-link { display: none; }
+
+/* ── Hero ── */
+.hero { padding: 40px 0 28px; }
+.logo-icon { filter: none; animation: none; }
+.logo-icon svg {
+  border-radius: 12px;
+  padding: 11px;
+  color: var(--accent);
+  background: var(--accent-faint);
+  border: 1px solid var(--accent-bd);
+}
+.logo-name { font-size: 20px; font-weight: 700; letter-spacing: 0; }
+.logo-version { color: var(--text-dim); }
+.hero-title { font-weight: 700; letter-spacing: -0.02em; }
+.gradient-text {
+  background: var(--stripe);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-subtitle { color: var(--text-sub); }
+.pill { color: var(--text-dim); background: var(--bg-panel); border-color: var(--border); }
+.pill:hover { color: var(--accent); border-color: var(--accent-bd-hi); }
+
+/* ── Server status pill ── */
+.server-status code { background: rgba(128,128,128,0.15); }
+.server-status--online {
+  color: var(--out-color);
+  background: color-mix(in srgb, var(--out-color) 8%, transparent);
+  border-color: color-mix(in srgb, var(--out-color) 28%, transparent);
+  animation: none;
+}
+.server-status--online .status-dot { background: var(--out-color); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--out-color) 55%, transparent); }
+.server-status--offline {
+  color: var(--err-color);
+  background: color-mix(in srgb, var(--err-color) 8%, transparent);
+  border-color: color-mix(in srgb, var(--err-color) 28%, transparent);
+  animation: none;
+}
+.server-status--offline .status-dot { background: var(--err-color); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--err-color) 55%, transparent); }
+
+/* ── Cards (SwissDev .ext_card / .home_card) ── */
+.action-card,
+.bookmarklet-panel,
+.proxy-card,
+.bm-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.action-card::before { background: var(--stripe); }
+.action-card::after  { background: linear-gradient(135deg, var(--accent-faint), transparent 55%); }
+.action-card:hover {
+  border-color: var(--accent-bd-hi);
+  box-shadow: var(--panel-shadow), 0 0 0 3px var(--accent-glow);
+}
+.action-card--primary {
+  border-color: var(--accent-bd);
+  background: linear-gradient(140deg, var(--accent-faint) 0%, var(--bg-panel) 55%);
+}
+.action-card--primary::before { background: var(--stripe); }
+.action-card--primary::after  { background: linear-gradient(135deg, var(--accent-faint), transparent 55%); }
+.action-card--primary:hover { border-color: var(--accent-bd-hi); box-shadow: var(--panel-shadow), 0 0 0 3px var(--accent-glow); }
+
+.action-card__icon,
+.action-card--primary .action-card__icon,
+.panel-icon,
+.proxy-card__icon,
+.bm-card__icon {
+  color: var(--accent);
+  background: var(--accent-faint);
+  border: 1px solid var(--accent-bd);
+}
+.action-card:hover .action-card__icon,
+.action-card--primary:hover .action-card__icon {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-bd-hi);
+}
+.action-card__body h3 { color: var(--text); }
+.action-card__body p  { color: var(--text-sub); }
+.action-card:hover .action-card__arrow { color: var(--accent); }
+
+.panel-title, .proxy-card__title, .bm-card__title { font-weight: 700; letter-spacing: -0.01em; }
+
+/* ── Numbered steps / chips (SwissDev .ext_steps) ── */
+.step__num,
+.panel-step {
+  color: var(--accent);
+  background: var(--accent-faint);
+  border: 1px solid var(--accent-bd);
+}
+.step__text code,
+.bm-card code {
+  font-family: var(--code-font);
+  color: var(--tok-anchor);
+  background: rgba(128,128,128,0.12);
+  border: none;
+  border-radius: 3px;
+}
+.step__text a { color: var(--accent) !important; }
+
+/* ── Primary buttons: solid accent ── */
+.go-btn,
+.bookmarklet-drag-btn,
+.bm-drag-btn {
+  color: var(--bg-base);
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.go-btn:hover,
+.bookmarklet-drag-btn:hover,
+.bm-drag-btn:hover {
+  color: var(--bg-base);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.22), 0 0 0 3px var(--accent-pop);
+  opacity: 1;
+}
+.drag-hint { background: color-mix(in srgb, var(--bg-base) 22%, transparent); }
+
+/* ── Secondary buttons: SwissDev .action_btn ── */
+.back-btn,
+.copy-btn,
+#bm_copy_btn,
+.console-link {
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 6%, var(--bg-input)) 0%, var(--bg-input) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent), 0 1px 2px rgba(0,0,0,0.18);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.back-btn:hover,
+.copy-btn:hover,
+#bm_copy_btn:hover,
+.console-link:hover {
+  color: var(--accent);
+  border-color: var(--accent-bd-hi);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--bg-input)) 0%, var(--bg-input) 100%);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.22), 0 0 0 3px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+/* ── Inputs / code areas ── */
+.url-input, #txt, #bm_code_txt, .bm-code-block {
+  background: var(--bg-input);
+  border-color: var(--border);
+}
+#bm_code_txt { color: var(--tok-anchor); }
+.url-input:focus, #txt:focus, #bm_code_txt:focus {
+  border-color: var(--accent-bd-hi);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.msg-banner {
+  color: var(--err-color);
+  background: color-mix(in srgb, var(--err-color) 8%, transparent);
+  border-color: color-mix(in srgb, var(--err-color) 28%, transparent);
+}
+
+/* Old in-page footer is replaced by the SwissDev #bottom bar */
+.footer { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .back-btn, .copy-btn, #bm_copy_btn, .console-link { transition: none; }
+  .back-btn:hover, .copy-btn:hover, #bm_copy_btn:hover, .console-link:hover { transform: none; }
+}
+
+@media (max-width: 640px) {
+  .hero { padding: 28px 0 22px; }
+  #bottom { padding-top: 5px; padding-bottom: 5px; }
+  .theme_switcher { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+}
