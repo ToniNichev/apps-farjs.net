@@ -69,6 +69,18 @@
              */
 			var navTabs;
 			var socketOfflineMode = false;
+			var eventsStreamEnabled = false;
+			var eventsPaused = false;
+			var eventsTargetOnly = false;
+			var eventsKnownTypes = ['click','dblclick','mouseover','mouseout','focus','blur','input','change','submit','keydown','keyup'];
+			var eventsTypeEnabled = {};
+			var eventsItemsBuffer = [];
+			var eventsBufferMax = 300;
+			var prettyConsoleLogs = true;
+			for(var et = 0; et < eventsKnownTypes.length; et++) {
+				eventsTypeEnabled[eventsKnownTypes[et]] = true;
+			}
+
 			var docsZoom = 1.1;
 			var docsZoomStep = 0.1;
 			var docsZoomMin = 0.9;
@@ -120,6 +132,40 @@
 				});
 			}
 
+			function setPrettyConsoleLogs(enabled, persist) {
+				prettyConsoleLogs = !!enabled;
+				if(typeof drawDomTree.setPrettyConsoleLogs === 'function') {
+					drawDomTree.setPrettyConsoleLogs(prettyConsoleLogs);
+				}
+				$('#console_pretty_toggle')
+					.toggleClass('is-active', prettyConsoleLogs)
+					.text(prettyConsoleLogs ? 'Pretty JSON: On' : 'Pretty JSON: Off');
+
+				if(persist) {
+					try {
+						window.localStorage.setItem('farjs_pretty_console_logs', prettyConsoleLogs ? '1' : '0');
+					} catch(e) {}
+				}
+			}
+
+			function initPrettyConsoleToggle() {
+				var stored = null;
+				try {
+					stored = window.localStorage.getItem('farjs_pretty_console_logs');
+				} catch(e) {}
+				if(stored === '0') {
+					setPrettyConsoleLogs(false, false);
+				}
+				else {
+					setPrettyConsoleLogs(true, false);
+				}
+
+				$('#console_pretty_toggle').on('click', function(event) {
+					event.preventDefault();
+					setPrettyConsoleLogs(!prettyConsoleLogs, true);
+				});
+			}
+
 			function isRestrictedWhenOffline(tabIndex) {
 				return tabIndex === 1 || tabIndex === 2 || tabIndex === 3;
 			}
@@ -163,9 +209,181 @@
 				}
 			}
 
+			function getSelectedDomIndex() {
+				var idx = parseInt(drawDomTree.selectedElementIndex, 10);
+				return isNaN(idx) ? null : idx;
+			}
+
+			function setDomEditHint(text, isWarning) {
+				var hint = $('#dom_edit_hint');
+				if(!hint.length) return;
+				hint.text(text);
+				hint.toggleClass('is-warning', !!isWarning);
+			}
+
+			function setDomEditActionsEnabled(enabled, selectedLabel) {
+				var canEdit = !!enabled;
+				$('#btn_edit_selected_tag, #btn_add_css_property')
+					.toggleClass('is-disabled', !canEdit)
+					.attr('aria-disabled', !canEdit);
+
+				if(canEdit) {
+					var label = selectedLabel || 'element';
+					setDomEditHint('Selected ' + label + '. Use Edit HTML to update markup or + CSS to add a style.', false);
+				}
+				else {
+					setDomEditHint('Select an element in the DOM tree to unlock HTML and CSS editing.', false);
+				}
+			}
+
+			function setDomTreeStatus(loading, message, ready) {
+				var status = $('#dom_tree_status');
+				if(!status.length) return;
+				if(loading) {
+					status.text(message || 'Loading DOM tree...');
+					status.removeClass('is-hidden is-ready');
+					return;
+				}
+				if(ready) {
+					status.text(message || 'DOM tree loaded.');
+					status.removeClass('is-hidden').addClass('is-ready');
+					window.setTimeout(function() {
+						status.addClass('is-hidden').removeClass('is-ready');
+					}, 2500);
+					return;
+				}
+				status.addClass('is-hidden').removeClass('is-ready');
+			}
+
+			function escapeHtml(text) {
+				return String(text)
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#39;');
+			}
+
+			function getEnabledEventTypes() {
+				var types = [];
+				for(var i = 0; i < eventsKnownTypes.length; i++) {
+					var t = eventsKnownTypes[i];
+					if(eventsTypeEnabled[t]) types.push(t);
+				}
+				return types;
+			}
+
+			function syncEventsStreamConfig() {
+				if(typeof drawDomTree.requestEventsStream !== 'function') return;
+				var selectedIndex = getSelectedDomIndex();
+				drawDomTree.requestEventsStream({
+					enabled: eventsStreamEnabled,
+					targetOnly: eventsTargetOnly,
+					targetIndex: selectedIndex,
+					eventTypes: getEnabledEventTypes()
+				});
+			}
+
+			function setEventsStreamEnabled(enabled) {
+				eventsStreamEnabled = !!enabled;
+				syncEventsStreamConfig();
+				$('#events_toggle_btn').text(eventsStreamEnabled ? 'Stop' : 'Start');
+			}
+
+			function setEventsPaused(paused) {
+				eventsPaused = !!paused;
+				$('#events_pause_btn').text(eventsPaused ? 'Resume' : 'Pause');
+			}
+
+			function renderEventsStream() {
+				var stream = $('#events_stream');
+				if(!stream.length) return;
+				var counter = $('#events_counter');
+				var filter = ($('#events_filter').val() || '').toLowerCase().trim();
+				if(eventsItemsBuffer.length === 0) {
+					stream.html('<div class="events-empty">No events yet. Interact with the page on device.</div>');
+					if(counter.length) counter.text('0 / 0');
+					return;
+				}
+
+				var rows = [];
+				var shown = 0;
+				for(var i = eventsItemsBuffer.length - 1; i >= 0; i--) {
+					var item = eventsItemsBuffer[i];
+					if(!eventsTypeEnabled[item.type]) continue;
+					var line = (item.type + ' ' + item.target + ' ' + item.value).toLowerCase();
+					if(filter && line.indexOf(filter) < 0) continue;
+					shown++;
+					rows.push(
+						'<div class="event-row">' +
+						'<span class="event-time">' + escapeHtml(item.timeShort || '') + '</span>' +
+						'<span class="event-type">' + escapeHtml(item.type || '') + '</span>' +
+						'<span class="event-target">' + escapeHtml(item.target || '') + '</span>' +
+						'<span class="event-value">' + escapeHtml(item.value || '') + '</span>' +
+						'</div>'
+					);
+				}
+				if(rows.length === 0) {
+					stream.html('<div class="events-empty">No events match this filter.</div>');
+					if(counter.length) counter.text('0 / ' + eventsItemsBuffer.length);
+					return;
+				}
+				stream.html(rows.join(''));
+				if(counter.length) counter.text(shown + ' / ' + eventsItemsBuffer.length);
+			}
+
+			function addEventItem(detail) {
+				var dt = detail && detail.time ? new Date(detail.time) : new Date();
+				var timeShort = dt.toTimeString().slice(0, 8);
+				eventsItemsBuffer.push({
+					timeShort: timeShort,
+					type: (detail && detail.type) || '',
+					target: (detail && detail.target) || '',
+					value: (detail && detail.value) || ''
+				});
+				if(eventsItemsBuffer.length > eventsBufferMax) {
+					eventsItemsBuffer = eventsItemsBuffer.slice(eventsItemsBuffer.length - eventsBufferMax);
+				}
+				if(!eventsPaused) {
+					renderEventsStream();
+				}
+			}
+
+			function exportEventsJson() {
+				var json = JSON.stringify(eventsItemsBuffer, null, 2);
+				var blob = new Blob([json], {type: 'application/json'});
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				a.href = url;
+				a.download = 'farjs-events-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				URL.revokeObjectURL(url);
+			}
+
 			document.addEventListener('farjs-socket-status', function(e) {
 				var connected = !!(e && e.detail && e.detail.connected);
 				setSocketOfflineMode(!connected);
+			});
+
+			document.addEventListener('farjs-dom-selection-changed', function(e) {
+				var detail = (e && e.detail) ? e.detail : {};
+				var hasSelection = !(detail.index === null || typeof detail.index === 'undefined');
+				setDomEditActionsEnabled(hasSelection, detail.label);
+				if(eventsStreamEnabled && eventsTargetOnly) {
+					syncEventsStreamConfig();
+				}
+			});
+
+			document.addEventListener('farjs-dom-tree-loading', function(e) {
+				var detail = (e && e.detail) ? e.detail : {};
+				setDomTreeStatus(!!detail.loading, detail.message, !!detail.ready);
+			});
+
+			document.addEventListener('farjs-dom-event', function(e) {
+				var detail = (e && e.detail) ? e.detail : {};
+				addEventItem(detail);
 			});
 
 			$(document).ready(function() {
@@ -185,24 +403,34 @@
 							  	  }
 								  switch(i) {
 								  	case 0:
+								  		setEventsStreamEnabled(false);
 								  		hideAllTabs();
 								  		$('#js_console').css('display', 'block');
 									 break;
 								  	case 1:
+								  		setEventsStreamEnabled(false);
 								  		hideAllTabs();
 								  		$('#dom_inspector').css('display', 'block');
+								  		setDomTreeStatus(true, 'Loading live DOM tree from connected device...', false);
+								  		drawDomTree.requestRedrawDomTree();
 								  	 break;
 								  	case 2:
 								  		hideAllTabs();
 								  		$('#events_inspector').css('display', 'block');
+								  		if(!eventsStreamEnabled) {
+								  			setEventsStreamEnabled(true);
+								  		}
+								  		renderEventsStream();
 								  	 break;
 								  	case 3:
+								  		setEventsStreamEnabled(false);
 								  		hideAllTabs();
 								  		$('#sourceCode_inspector').css('display', 'block');
 								  		$('#sourceCode_inspector_field').css('display', 'block');
 								  		drawDomTree.requestGeneratedSourceCode();
 								  	 break;
 								  	case 4:
+								  		setEventsStreamEnabled(false);
 								  		hideAllTabs();
 								  		$('#about_pannel').css('display', 'block');
 								  	 break;
@@ -211,7 +439,38 @@
 							  }
 					});
 
+				setDomEditActionsEnabled(false);
 				initDocsZoomControls();
+				initPrettyConsoleToggle();
+				$('#events_toggle_btn').on('click', function() {
+					setEventsStreamEnabled(!eventsStreamEnabled);
+				});
+				$('#events_pause_btn').on('click', function() {
+					setEventsPaused(!eventsPaused);
+					if(!eventsPaused) renderEventsStream();
+				});
+				$('#events_clear_btn').on('click', function() {
+					eventsItemsBuffer = [];
+					renderEventsStream();
+				});
+				$('#events_export_btn').on('click', function() {
+					exportEventsJson();
+				});
+				$('#events_filter').on('input', function() {
+					renderEventsStream();
+				});
+				$('#events_target_only').on('change', function() {
+					eventsTargetOnly = $(this).is(':checked');
+					if(eventsStreamEnabled) syncEventsStreamConfig();
+				});
+				$('.events-type-toggle').on('change', function() {
+					var type = $(this).attr('data-type');
+					eventsTypeEnabled[type] = $(this).is(':checked');
+					if(eventsStreamEnabled) syncEventsStreamConfig();
+					renderEventsStream();
+				});
+				setEventsPaused(false);
+				renderEventsStream();
 
 				setSocketOfflineMode(typeof _farjs_server_down !== 'undefined' && _farjs_server_down === true);
 
@@ -290,15 +549,26 @@
 			 * Add CSS property
 			 */
 			function addCSSProperty() {
-				var htmlText = '' +
-					'<div class="flybox_area">' +
-					'property name : <input type="text" id="flybox_prop"><br/>' +
-					'property value: <input type="text" id="flybox_val">' +
-					'</div>' +
-					'<p><a class="btn" onclick="requestAddCSSProperty()">OK</a>' +
-					'<a class="btn" onclick="toggleBox(\'small\',\'false\')">Cancel</a></p>';
-				$('#fly_box').html(htmlText);
-				toggleBox('small', true);
+				if(getSelectedDomIndex() === null) {
+					setDomEditHint('Select an element first, then add a CSS property.', true);
+					return;
+				}
+				var newPropField = $('#DrawDomTree_styles .row_property_new .css_name_new').first();
+				if(!newPropField.length) {
+					// Ensure styles are loaded, then try again.
+					drawDomTree.requestGetCSS(getSelectedDomIndex());
+					window.setTimeout(function() { addCSSProperty(); }, 180);
+					return;
+				}
+				var section = newPropField.closest('.styles-section');
+				if(section.length && section[0].scrollIntoView) {
+					section[0].scrollIntoView({ block: 'nearest' });
+				}
+				newPropField.focus();
+				if(typeof drawDomTree.selectElementContents === 'function') {
+					drawDomTree.selectElementContents(newPropField[0]);
+				}
+				setDomEditHint('Add CSS inline: type property, press Enter, type value, press Enter to apply.', false);
 			}
 
 			/**
@@ -344,37 +614,45 @@
 			 * shows the edit tag box and fill it with the selected tag's HTML contents
 			 */
 			function editTag() {
+				if(getSelectedDomIndex() === null) {
+					setDomEditHint('Select an element first, then click Edit HTML.', true);
+					return;
+				}
 				var obj = $('#big_box');
-
 				var textHTML = '' +
-				'<div id="big_box_txt_area" class="big_box_txt_area" contentEditable="true">Loading ...</div>' +
-				'<div class="big_box_buttons">' +
-				'	<a class="btn" onclick="requestUpdateOuterTagHTML()">OK</a>' +
-				'	<a class="btn" onclick="toggleBox(\'big\',\'false\')">Cancel</a>' +
+				'<div class="html-editor">' +
+				'  <div class="html-editor__header">' +
+				'    <strong>Edit HTML</strong>' +
+				'    <span>Tip: <kbd>Ctrl/Cmd</kbd>+<kbd>Enter</kbd> to apply, <kbd>Esc</kbd> to cancel</span>' +
+				'  </div>' +
+				'  <textarea id="big_box_html_editor" class="html-editor__textarea" spellcheck="false"></textarea>' +
+				'  <div class="html-editor__footer">' +
+				'    <a class="btn btn-primary" onclick="requestUpdateOuterTagHTML()">Apply Changes</a>' +
+				'    <a class="btn" onclick="toggleBox(\'big\',\'false\')">Cancel</a>' +
+				'  </div>' +
 				'</div>';
-				'';
 
 				obj.html(textHTML);
 				toggleBox('big', true);
 				// Get Tag's inner HTML text
-				var i = parseInt(drawDomTree.selectedElementIndex);
-				var htmlText = drawDomTree.returnTagInnerHTML(i);
-
-				//htmlText = colorCode.indentText(htmlText);
-
-				obj.find('.big_box_txt_area').html(htmlText);
-				colorCode.init(obj.find('.big_box_txt_area'));
-				//colorCode.indentText();
-				colorCode.colorise();
-
-				/*
-				obj.find('.big_box_txt_area').keypress(function()
-						{
-							var htmlText = obj.find('.big_box_txt_area').html();
-							htmlText = colorize_js.colorize(htmlText);
-							obj.find('.big_box_txt_area').html(htmlText);
-						});
-				*/
+				var i = getSelectedDomIndex();
+				var encodedHtmlText = drawDomTree.returnTagInnerHTML(i);
+				var htmlText = $('<textarea/>').html(encodedHtmlText).text();
+				var editor = obj.find('#big_box_html_editor');
+				editor.val(htmlText);
+				editor.focus();
+				editor[0].setSelectionRange(0, 0);
+				editor.on('keydown', function(event) {
+					if((event.ctrlKey || event.metaKey) && event.keyCode === 13) {
+						event.preventDefault();
+						requestUpdateOuterTagHTML();
+						return;
+					}
+					if(event.keyCode === 27) {
+						event.preventDefault();
+						toggleBox('big', false);
+					}
+				});
 			}
 
 			function passPrase() {
@@ -388,11 +666,16 @@
 			 *
 			 */
 			function requestUpdateOuterTagHTML() {
-				var tagIndex = parseInt(drawDomTree.selectedElementIndex);
-				var newOuterTagHTML = $('#big_box').find('.big_box_txt_area').text();
-				newOuterTagHTML = newOuterTagHTML.split('    ').join('');
-				//newOuterTagHTML = $('#big_box').find('.big_box_txt_area')[0].textContent;
-				//alert(newOuterTagHTML);
+				var tagIndex = getSelectedDomIndex();
+				if(tagIndex === null) {
+					setDomEditHint('No element selected. Pick an element in the DOM tree first.', true);
+					return;
+				}
+				var newOuterTagHTML = $('#big_box').find('#big_box_html_editor').val();
+				if(typeof newOuterTagHTML !== 'string' || !newOuterTagHTML.trim()) {
+					setDomEditHint('HTML cannot be empty. Edit markup and try again.', true);
+					return;
+				}
 				drawDomTree.requestUpdateOuterTagHTML(tagIndex, newOuterTagHTML);
 
 

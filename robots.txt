@@ -1,4 +1,7 @@
 User-agent: *
+Allow: /
 Disallow: /client/
 Disallow: /node_modules/
 Disallow: /shared/
+
+Sitemap: https://farjs.net/sitemap.xml

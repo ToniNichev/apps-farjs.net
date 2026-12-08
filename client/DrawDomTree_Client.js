@@ -7,6 +7,16 @@
 function DrawDomTree_Client() {
 	this.temp = null;
 	this._count = 0;
+	this._highlightOverlay = null;
+	this._highlightTarget = null;
+	this._currentHighlightedTag = null;
+	this._eventsStreamEnabled = false;
+	this._eventsTargetOnly = false;
+	this._eventsSelectedElement = null;
+	this._eventsAllowedTypes = {};
+	this._eventsHasTypeFilter = false;
+	this._eventsHooksInstalled = false;
+	this._eventsThrottleByType = {};
 
 
     this._objectFromDOM = null; // do not set or change. Call buildObjectFromDOM() to set it.
@@ -104,6 +114,14 @@ function DrawDomTree_Client() {
 							// ##########################################
 				    		self._getCSS(message);
 				    		break;
+				    	case 'dom_events_stream_control':
+				    		try {
+				    			var streamCfg = typeof message === 'string' ? JSON.parse(message) : message;
+				    			self._setEventsStreamConfig(streamCfg || {});
+				    		} catch(e) {
+				    			self._setEventsStreamConfig({enabled: false});
+				    		}
+				    		break;
 				    	case 'dom_request_update_style':
 							// ##########################################
 							//
@@ -140,20 +158,28 @@ function DrawDomTree_Client() {
 				} );
 
 		this.remoteConnectionInstance.connect();
+		this._ensureHighlightOverlay();
+		$(window).on('scroll resize', function() {
+			self._positionHighlightOverlay();
+		});
 
 		/**
-		 * Capturing console log.
-		 * i.e. console.log("Test");
+		 * Mirror browser console output back to FarJS console.
+		 * Captures all common console methods and supports complex objects.
 		 */
 		var self = this;
-		var oldLog = console.log;
-		console.log = function (message) {
-			var strMessage = message;
-			if(typeof(message) == 'object') {
-				strMessage = objToString(message);
-			}
-			farjs_messages.msgToServer('console_log', strMessage);
-		    oldLog.apply(console, arguments);
+		var mirrorMethods = ['log', 'info', 'warn', 'error', 'debug'];
+		for(var m = 0; m < mirrorMethods.length; m++) {
+			(function(methodName) {
+				var oldMethod = console[methodName];
+				if(typeof oldMethod !== 'function') return;
+				console[methodName] = function() {
+					var prefix = methodName === 'log' ? '' : ('[' + methodName + '] ');
+					var serialized = self._formatConsoleArguments(arguments);
+					farjs_messages.msgToServer('console_log', prefix + serialized);
+					oldMethod.apply(console, arguments);
+				};
+			})(mirrorMethods[m]);
 		}
 
 		/**
@@ -171,6 +197,12 @@ function DrawDomTree_Client() {
 		  // Just let default handler run.
 		  return false;
 		}
+
+		window.addEventListener('unhandledrejection', function(event) {
+			var reason = event && event.reason;
+			var text = self._formatConsoleArgument(reason);
+			farjs_messages.msgToServer('runtime_jserror', 'Unhandled Promise Rejection: ' + text);
+		});
 
 	};
 
@@ -380,10 +412,161 @@ function DrawDomTree_Client() {
 			return;
 		}
 
-		if(selected)
+		if(selected) {
+			// Always keep exactly one highlighted element.
+			this._clearCurrentHighlight();
 			selTag.addClass('DrawDomTree_Selected');
-		else
+			this._currentHighlightedTag = selTag;
+			this._eventsSelectedElement = selTag[0];
+			this._highlightTarget = selTag;
+			this._showHighlightOverlay(selTag);
+		}
+		else {
 			selTag.removeClass('DrawDomTree_Selected');
+			// Only clear global highlight if this element is the active one.
+			if(this._currentHighlightedTag && this._currentHighlightedTag[0] === selTag[0]) {
+				this._currentHighlightedTag = null;
+				this._eventsSelectedElement = null;
+				this._hideHighlightOverlay();
+			}
+		}
+	}
+
+	this._clearCurrentHighlight = function() {
+		if(this._currentHighlightedTag && this._currentHighlightedTag.length) {
+			this._currentHighlightedTag.removeClass('DrawDomTree_Selected');
+		}
+		this._currentHighlightedTag = null;
+		this._hideHighlightOverlay();
+	}
+
+	this._ensureHighlightOverlay = function() {
+		if(this._highlightOverlay && this._highlightOverlay.length) return;
+		var existing = $('#FarJS_HighlightOverlay');
+		if(existing.length) {
+			this._highlightOverlay = existing;
+			return;
+		}
+		this._highlightOverlay = $('<div id="FarJS_HighlightOverlay"></div>');
+		$('body').append(this._highlightOverlay);
+	}
+
+	this._positionHighlightOverlay = function() {
+		if(!this._highlightOverlay || !this._highlightOverlay.length) return;
+		if(!this._highlightTarget || !this._highlightTarget.length) return;
+		var el = this._highlightTarget[0];
+		if(!el || !el.getBoundingClientRect) return;
+		var rect = el.getBoundingClientRect();
+		if(rect.width <= 0 || rect.height <= 0) {
+			this._hideHighlightOverlay();
+			return;
+		}
+		var left = rect.left + window.pageXOffset;
+		var top = rect.top + window.pageYOffset;
+		this._highlightOverlay.css({
+			display: 'block',
+			left: left + 'px',
+			top: top + 'px',
+			width: rect.width + 'px',
+			height: rect.height + 'px'
+		});
+	}
+
+	this._showHighlightOverlay = function(selTag) {
+		this._ensureHighlightOverlay();
+		this._highlightTarget = selTag;
+		this._positionHighlightOverlay();
+	}
+
+	this._hideHighlightOverlay = function() {
+		if(this._highlightOverlay && this._highlightOverlay.length) {
+			this._highlightOverlay.css('display', 'none');
+		}
+		this._highlightTarget = null;
+	}
+
+	this._setEventsStreamConfig = function(cfg) {
+		this._eventsStreamEnabled = !!cfg.enabled;
+		this._eventsTargetOnly = !!cfg.targetOnly;
+		this._eventsAllowedTypes = {};
+		this._eventsHasTypeFilter = Object.prototype.hasOwnProperty.call(cfg, 'eventTypes');
+		if(this._eventsHasTypeFilter && cfg.eventTypes && cfg.eventTypes.length) {
+			for(var t = 0; t < cfg.eventTypes.length; t++) {
+				this._eventsAllowedTypes[cfg.eventTypes[t]] = true;
+			}
+		}
+		if(typeof cfg.targetIndex !== 'undefined' && cfg.targetIndex !== null) {
+			var selected = this.getDOMObjectFromIndex(cfg.targetIndex);
+			this._eventsSelectedElement = selected && selected.length ? selected[0] : null;
+		}
+		if(this._eventsStreamEnabled) {
+			this._installEventsHooks();
+		}
+	}
+
+	this._installEventsHooks = function() {
+		var self = this;
+		if(this._eventsHooksInstalled) return;
+		this._eventsHooksInstalled = true;
+
+		var eventTypes = [
+			'click', 'dblclick', 'mouseover', 'mouseout',
+			'focus', 'blur', 'input', 'change',
+			'submit', 'keydown', 'keyup'
+		];
+
+		function cssPathFor(el) {
+			if(!el || !el.tagName) return '';
+			var tag = el.tagName.toLowerCase();
+			var id = el.id ? ('#' + el.id) : '';
+			var cls = '';
+			if(el.className && typeof el.className === 'string') {
+				cls = '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.');
+			}
+			return (tag + id + cls).slice(0, 120);
+		}
+
+		function valueFor(el) {
+			if(!el) return '';
+			if(el.type === 'password') return '••••••';
+			var v = '';
+			if(typeof el.value === 'string') v = el.value;
+			else if(typeof el.textContent === 'string') v = el.textContent.trim();
+			return String(v).slice(0, 120);
+		}
+
+		function shouldSkip(type, target) {
+			if(type !== 'mouseover' && type !== 'mouseout') return false;
+			var now = Date.now();
+			var key = type + ':' + cssPathFor(target);
+			var prev = self._eventsThrottleByType[key] || 0;
+			self._eventsThrottleByType[key] = now;
+			return (now - prev) < 100;
+		}
+
+		function sendEvent(ev) {
+			if(!self._eventsStreamEnabled) return;
+			if(!ev || !ev.target) return;
+			if(self._eventsHasTypeFilter && !self._eventsAllowedTypes[ev.type]) return;
+			if(self._eventsTargetOnly) {
+				if(!self._eventsSelectedElement) return;
+				var selectedEl = self._eventsSelectedElement;
+				if(!(selectedEl === ev.target || (selectedEl.contains && selectedEl.contains(ev.target)))) return;
+			}
+			if(shouldSkip(ev.type, ev.target)) return;
+
+			var payload = {
+				type: ev.type,
+				target: cssPathFor(ev.target),
+				value: valueFor(ev.target),
+				time: new Date().toISOString()
+			};
+			self.remoteConnectionInstance.msgToServer('dom_event_stream_item', JSON.stringify(payload));
+		}
+
+		for(var i = 0; i < eventTypes.length; i++) {
+			document.addEventListener(eventTypes[i], sendEvent, true);
+		}
 	}
 
 	/**
@@ -497,25 +680,72 @@ function DrawDomTree_Client() {
 	 * Execute commands
 	 */
 	this.evalMessage = function(msg) {
-		window.eval(msg);
+		try {
+			var result = window.eval(msg);
+			if(typeof result !== 'undefined') {
+				this.remoteConnectionInstance.msgToServer('console_log', '[eval] ' + this._formatConsoleArgument(result));
+			}
+		} catch(err) {
+			var errText = (err && err.stack) ? err.stack : this._formatConsoleArgument(err);
+			this.remoteConnectionInstance.msgToServer('runtime_jserror', errText);
+		}
 	}
 
-	/**
-	 * Converts object to string.
-	 * Usefull to translate the objects into strings and sends them to the console
-	 * @param obj
-	 * @returns {String}
-	 *
-	 * @todo: Check why JSON.stringify is not working
-	 */
-	function objToString (obj) {
-	    var str = '';
-	    for (var p in obj) {
-	        if (obj.hasOwnProperty(p)) {
-	            str += p + '::' + obj[p] + '\n';
-	        }
-	    }
-	    return str;
+	this._formatConsoleArguments = function(argsLike) {
+		var parts = [];
+		for(var i = 0; i < argsLike.length; i++) {
+			parts.push(this._formatConsoleArgument(argsLike[i]));
+		}
+		var joined = parts.join(' ');
+		if(joined.length > 6000) {
+			joined = joined.slice(0, 6000) + ' ...[truncated]';
+		}
+		return joined;
+	}
+
+	this._formatConsoleArgument = function(value) {
+		if(value === null) return 'null';
+		if(typeof value === 'undefined') return 'undefined';
+		if(typeof value === 'string') return value;
+		if(typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') return String(value);
+		if(typeof value === 'function') {
+			return '[Function ' + (value.name || 'anonymous') + ']';
+		}
+		if(value instanceof Error) {
+			return value.stack || (value.name + ': ' + value.message);
+		}
+		if(typeof Element !== 'undefined' && value instanceof Element) {
+			var tag = value.tagName ? value.tagName.toLowerCase() : 'element';
+			var id = value.id ? ('#' + value.id) : '';
+			var cls = '';
+			if(value.className && typeof value.className === 'string') {
+				cls = '.' + value.className.trim().split(/\s+/).slice(0, 2).join('.');
+			}
+			return '<' + tag + id + cls + '>';
+		}
+
+		var seen = [];
+		try {
+			return JSON.stringify(value, function(key, val) {
+				if(val && typeof val === 'object') {
+					if(seen.indexOf(val) >= 0) return '[Circular]';
+					seen.push(val);
+				}
+				if(typeof val === 'function') {
+					return '[Function ' + (val.name || 'anonymous') + ']';
+				}
+				if(val instanceof Error) {
+					return val.stack || (val.name + ': ' + val.message);
+				}
+				return val;
+			}, 2);
+		} catch(e) {
+			try {
+				return Object.prototype.toString.call(value);
+			} catch(e2) {
+				return '[Unserializable]';
+			}
+		}
 	}
 
 }

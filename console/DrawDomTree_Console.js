@@ -15,6 +15,7 @@ function DrawDomTree_Console() {
 	this.onMessageFromServer = null;
 
 	this._lastSelectedConsoleTitle = null;
+	this.prettyConsoleLogs = true;
 
 	this._DOMTreeObject= null;
 	this._DOMTreeObjectExpandedStatus = {};
@@ -84,13 +85,14 @@ function DrawDomTree_Console() {
 							// consolle connected with the client
 							// ##########################################
 							message = self.formatConsoleMessage('Handshake successfull with client id :' + from);
+							self.requestRedrawDomTree();
 							break;
 
 						case 'console_log':
 							// ##########################################
 							// receive console mesage from the client
 							// ##########################################
-							message = 'console-log: ' + message;
+							message = self.formatConsoleLogMessage(message);
 							break;
 						case 'runtime_jserror':
 							// receive runtime error from the client
@@ -104,10 +106,24 @@ function DrawDomTree_Console() {
 							var resultHTML = self.traverseDOMTreeObject(message, 'return_console_tree', 0)[0];
 							$('#DrawDomTree_body').html(resultHTML);
 							drawDomTree.redrawDomTree();
-							// Mark current element as selected
-							var i = parseInt(self.selectedElementIndex);
-							$($("#" + i + "_tag_wrapper .tag_wrapper_title")[0]).trigger('click');
-							$($("#" + i + "_tag_wrapper .tag_wrapper_title")[0]).trigger('click');
+							// Mark current element as selected, or select first node if none is selected yet.
+							var i = parseInt(self.selectedElementIndex, 10);
+							var selectedTitle = null;
+							if(!isNaN(i)) {
+								selectedTitle = $("#" + i + "_tag_wrapper .tag_wrapper_title").first()[0];
+							}
+							if(selectedTitle) {
+								$(selectedTitle).trigger('click');
+							}
+							else {
+								var firstTitle = $("#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title").first()[0];
+								if(firstTitle) {
+									$(firstTitle).trigger('click');
+								}
+							}
+							document.dispatchEvent(new CustomEvent('farjs-dom-tree-loading', {
+								detail: { loading: false, ready: true, message: 'DOM tree loaded.' }
+							}));
 							message = '';
 							break;
 						case 'dom_sending_sub_dom_tree_object':
@@ -131,6 +147,9 @@ function DrawDomTree_Console() {
 							//$(o[self.selectedElementIndex]).trigger('click');
 							//$(o[self.selectedElementIndex]).trigger('click');
 
+							document.dispatchEvent(new CustomEvent('farjs-dom-tree-loading', {
+								detail: { loading: false, ready: true, message: 'DOM tree updated.' }
+							}));
 							message='';
 							break;
 						case 'dom_get_css':
@@ -138,6 +157,17 @@ function DrawDomTree_Console() {
 							//	Sending CSS
 							// ##########################################
 							drawDomTree._responceCSS(message);
+							message = '';
+							break;
+						case 'dom_event_stream_item':
+							try {
+								var eventPayload = typeof message === 'string' ? JSON.parse(message) : message;
+								document.dispatchEvent(new CustomEvent('farjs-dom-event', {
+									detail: eventPayload || {}
+								}));
+							} catch(e) {
+								console.error('Invalid dom event payload:', e);
+							}
 							message = '';
 							break;
 					case 'dom_sending_sub_tree_object':
@@ -178,10 +208,25 @@ function DrawDomTree_Console() {
 		this.remoteConnectionInstance.msgToServer('dom_request_send_generated_source_code', '');
 	}
 
+	this.requestEventsStream = function(configOrEnabled) {
+		var payload = {};
+		if(typeof configOrEnabled === 'object' && configOrEnabled !== null) {
+			payload = configOrEnabled;
+		}
+		else {
+			payload = {enabled: !!configOrEnabled};
+		}
+		var msg = JSON.stringify(payload);
+		this.remoteConnectionInstance.msgToServer('dom_events_stream_control', msg);
+	}
+
 	/**
 	 * Request a fresh DOM tree object
 	 */
 	this.requestRedrawDomTree = function() {
+		document.dispatchEvent(new CustomEvent('farjs-dom-tree-loading', {
+			detail: { loading: true, message: 'Loading live DOM tree from connected device...' }
+		}));
 		this.remoteConnectionInstance.msgToServer('dom_request_send_dom_tree_object', '');
 	}
 
@@ -380,8 +425,14 @@ function DrawDomTree_Console() {
 		var has_children = tag_has_children ? '1' : '0';
 		var expanded = tag_expanded ? 'true' : 'false';
 		var leaf_class = tag_has_children ? '' : ' is-leaf';
-		result += '	<div class="tag_wrapper_title' + leaf_class + '" data-ddt_count="' + index + '" data-has-children="' + has_children + '" tabindex="0" role="treeitem" aria-expanded="' + expanded + '">\n';
-		result += this.escapeHTML('<' + tagName + tagAttributes + '\>');
+		result += '	<div class="tag_wrapper_title' + leaf_class + '" data-ddt_count="' + index + '" data-has-children="' + has_children + '" tabindex="0" role="treeitem" aria-expanded="' + expanded + '" title="Click to expand/collapse. Double-click to edit HTML.">\n';
+		result += '    <span class="tree-branch" aria-hidden="true"></span>';
+		result += '    <span class="tag-angle">&lt;</span>';
+		result += '    <span class="tag-name">' + this.escapeHTML(tagName) + '</span>';
+		if(tagAttributes && tagAttributes.trim() !== '') {
+			result += '    <span class="tag-attrs">' + this.escapeHTML(tagAttributes) + '</span>';
+		}
+		result += '    <span class="tag-angle">&gt;</span>';
 		result += '</div>';
 		// body
 		var expanded_class = tag_expanded ? ' tag_expand' : '';
@@ -398,7 +449,7 @@ function DrawDomTree_Console() {
 		}
 		else {
 			// adding empty div to ensure new line.
-			result += "<div></div><span class='closing_tags'>" + this.escapeHTML('</' + tag_name + '>') + '</span>';
+			result += "<div></div><span class='closing_tags'><span class='tag-angle'>&lt;/</span><span class='tag-name'>" + this.escapeHTML(tag_name) + "</span><span class='tag-angle'>&gt;</span></span>";
 		}
 		result += '</div>\n';
 		result += '</div>\n';
@@ -528,12 +579,29 @@ function DrawDomTree_Console() {
 		this.toggleSelected($(tagObj), false);
 		this.requestGetCSS(elementIndex);
 		this.toggleSelected($(tagObj), true);
+		this._emitSelectionChange(tagObj, elementIndex);
 		// sets expanded/collapsed
 		//var subObj = this.getObjectAtIndex(elementIndex);
 		//subObj.expanded = true;
 		//if(typeof(this._DOMTreeObjectExpandedStatus[elementIndex]) == 'undefined')
 		//	this._DOMTreeObjectExpandedStatus[elementIndex] = {expanded: false, name:''};
 		//this._DOMTreeObjectExpandedStatus[elementIndex].expanded = true;
+	}
+
+	this._emitSelectionChange = function(tagObj, elementIndex) {
+		var label = '';
+		if(tagObj) {
+			label = $(tagObj).text();
+			if(label) {
+				label = label.replace(/\s+/g, ' ').trim();
+			}
+		}
+		document.dispatchEvent(new CustomEvent('farjs-dom-selection-changed', {
+			detail: {
+				index: elementIndex,
+				label: label
+			}
+		}));
 	}
 
 	this.scrollTagIntoView = function(tagObj) {
@@ -655,17 +723,32 @@ function DrawDomTree_Console() {
 	 */
 	this.redrawDomTree = function() {
 		var self = this;
+		var clickTimer = null;
 		// =========== CONSOLE WINDOW ===========
 		// bind the events on console click
 		var titleSelector = "#DrawDomTree_Wrapper #DrawDomTree_body .tag_wrapper_title";
 		$(titleSelector).off('.ddtNav');
 
 		$(titleSelector).on('click.ddtNav', function() {
-			self.selectTag(this);
+			var clicked = this;
+			if(clickTimer) {
+				clearTimeout(clickTimer);
+			}
+			clickTimer = window.setTimeout(function() {
+				self.toggleTag(clicked);
+				clickTimer = null;
+			}, 220);
 		});
 
 		$(titleSelector).on('dblclick.ddtNav', function() {
-			self.toggleTag(this);
+			if(clickTimer) {
+				clearTimeout(clickTimer);
+				clickTimer = null;
+			}
+			self.selectTag(this);
+			if(typeof window.editTag === 'function') {
+				window.editTag();
+			}
 		});
 
 		$(titleSelector).on('mouseover.ddtNav', function() {
@@ -692,6 +775,10 @@ function DrawDomTree_Console() {
 		$('#msglog').append(msgDiv);
 		// scroll the div to the bottom
 		$('#msglog').scrollTop($('#msglog')[0].scrollHeight);
+	}
+
+	this.setPrettyConsoleLogs = function(enabled) {
+		this.prettyConsoleLogs = !!enabled;
 	}
 
 	/**
@@ -742,53 +829,230 @@ function DrawDomTree_Console() {
 		var cssObj;
 		try { cssObj = JSON.parse(cssJSONText); } catch(e) { console.error('Invalid CSS JSON:', e); return; }
 
+		function countDecimals(numText) {
+			var p = String(numText).split('.');
+			return p.length > 1 ? p[1].length : 0;
+		}
+
+		function stepCssNumericValue(text, step) {
+			var source = String(text || '');
+			var match = source.match(/-?\d*\.?\d+/);
+			if(!match) return null;
+
+			var oldNumText = match[0];
+			var oldNum = parseFloat(oldNumText);
+			if(isNaN(oldNum)) return null;
+
+			var decimals = Math.max(countDecimals(oldNumText), countDecimals(step));
+			var nextNum = oldNum + step;
+			var nextNumText = decimals > 0 ? nextNum.toFixed(decimals) : String(Math.round(nextNum));
+			return source.replace(oldNumText, nextNumText);
+		}
+
 		var htmlText = '';
+		htmlText += '<div class="styles-toolbar">';
+		htmlText += '  <strong class="styles-toolbar__title">Styles</strong>';
+		htmlText += '  <input id="styles_filter" class="styles-filter" type="text" placeholder="Filter properties" />';
+		htmlText += '</div>';
+		htmlText += '<div class="styles-list">';
 		for(var key in cssObj) {
-			htmlText += '<div class="row row_section"><div class="css_parent">' + key + '</div></div>';
-			var parent = key;
+			var safeKey = this.escapeHTML(String(key));
+			htmlText += '<div class="styles-section">';
+			htmlText += '<div class="row row_section"><div class="css_parent">' + safeKey + '</div><span class="css_brace">{</span></div>';
 
 			var subArray = cssObj[key];
 			for(var prop in subArray) {
-				htmlText += '<div class="row row_property"><div class="css_name">' + prop + '</div>';
-				htmlText += '<div class="css_val" data-prop="' + prop + '">' + subArray[prop] + '</div></div>';
+				var safeProp = this.escapeHTML(String(prop));
+				var safeVal = this.escapeHTML(String(subArray[prop]));
+				htmlText += '<div class="row row_property" data-prop-name="' + safeProp.toLowerCase() + '">';
+				htmlText += '  <span class="css_marker"></span>';
+				htmlText += '  <div class="css_name">' + safeProp + '</div>';
+				htmlText += '  <span class="css_colon">:</span>';
+				htmlText += '  <div class="css_val" data-prop="' + safeProp + '" data-prop-lc="' + safeProp.toLowerCase() + '">' + safeVal + '</div>';
+				htmlText += '  <span class="css_semicolon">;</span>';
+				htmlText += '</div>';
 			}
+			htmlText += '<div class="row row_property row_property_new">';
+			htmlText += '  <span class="css_marker css_marker_new">+</span>';
+			htmlText += '  <div class="css_name css_name_new" contenteditable="true" data-role="new-prop" spellcheck="false" data-placeholder="property"></div>';
+			htmlText += '  <span class="css_colon">:</span>';
+			htmlText += '  <div class="css_val css_val_new" contenteditable="true" data-role="new-val" spellcheck="false" data-placeholder="value"></div>';
+			htmlText += '  <span class="css_semicolon">;</span>';
+			htmlText += '</div>';
+			htmlText += '<div class="row row_section row_section_close"><span class="css_brace">}</span></div>';
+			htmlText += '</div>';
 		}
+		htmlText += '</div>';
 
 		$('#DrawDomTree_styles').html(htmlText);
+
+		$('#styles_filter').on('input', function() {
+			var query = $(this).val().toLowerCase().trim();
+			$('#DrawDomTree_styles .styles-section').each(function() {
+				var section = $(this);
+				var visibleCount = 0;
+				section.find('.row_property:not(.row_property_new)').each(function() {
+					var row = $(this);
+					var prop = row.find('.css_val').attr('data-prop-lc') || '';
+					var val = row.find('.css_val').text().toLowerCase();
+					var match = !query || prop.indexOf(query) >= 0 || val.indexOf(query) >= 0;
+					row.toggle(match);
+					if(match) visibleCount++;
+				});
+				section.find('.row_property_new').toggle(!query || visibleCount > 0);
+				section.find('.row_section_close').toggle(!query || visibleCount > 0);
+				section.toggle(visibleCount > 0 || !query);
+			});
+		});
+
 		// =====  CSS WINDOW ===========
 		// attach click and onBlur events
 		// allowing user to edit the fields
-		$('#DrawDomTree_styles .row').each(function(el) {
+		$('#DrawDomTree_styles .row_property:not(.row_property_new)').each(function(el) {
 		    var obj = $(this).find('.css_val');
 		    obj.attr('contentEditable', 'true');
 
 		    if(typeof obj!='undefined') {
-		        obj.click(function() {
-		            //obj.attr('contentEditable', 'true');
+		        obj.focus(function() {
 		            obj.addClass('rowEditable');
+		            obj.data('initial', obj.text());
 		            self.selectElementContents(obj[0]);
 		        });
 
 		        obj.blur(function() {
+		        	if(obj.data('skipBlurCommit') === true) {
+		        		obj.data('skipBlurCommit', false);
+		        		obj.removeClass('rowEditable');
+		        		return;
+		        	}
 		            // Get the attribute and the value and request update
 		        	obj.removeClass('rowEditable');
 		        	var prop = obj.attr('data-prop');
-		        	var val = obj.text();
-		        	self.requestUpdateStyle(prop, val);
+		        	var val = obj.text().trim();
+		        	if(val !== '') {
+		        		self.requestUpdateStyle(prop, val);
+		        	}
 		        });
 
 		        obj.keydown(function( event ) {
 		        	if ( event.which == 13 ) {
 		        		// When Enter is pressed, get the attribute and the value and request update
 		        		event.preventDefault();
-			        	//obj.removeClass('rowEditable');
 			        	var prop = obj.attr('data-prop');
-			        	var val = obj.text();
-			        	self.requestUpdateStyle(prop, val);
+			        	var val = obj.text().trim();
+			        	if(val !== '') {
+			        		self.requestUpdateStyle(prop, val);
+			        		obj.data('skipBlurCommit', true);
+			        		obj.blur();
+			        	}
+		        	}
+		        	if(event.which == 38 || event.which == 40) {
+		        		var step = 1;
+		        		if(event.shiftKey) step = 10;
+		        		else if(event.altKey) step = 0.1;
+		        		if(event.which == 40) step = -step;
+
+		        		var stepped = stepCssNumericValue(obj.text(), step);
+		        		if(stepped !== null) {
+		        			event.preventDefault();
+		        			obj.text(stepped);
+		        			var propName = obj.attr('data-prop');
+		        			self.requestUpdateStyle(propName, stepped.trim());
+		        			self.selectElementContents(obj[0]);
+		        		}
+		        	}
+		        	if(event.which == 9) {
+		        		event.preventDefault();
+		        		obj.data('skipBlurCommit', true);
+		        		obj.blur();
+		        	}
+		        	if(event.which == 27) {
+		        		event.preventDefault();
+		        		obj.text(obj.data('initial') || obj.text());
+		        		obj.data('skipBlurCommit', true);
+		        		obj.blur();
 		        	}
 		        });
 
 		    }
+		});
+
+		$('#DrawDomTree_styles .row_property_new').each(function() {
+			var row = $(this);
+			var propField = row.find('.css_name_new');
+			var valField = row.find('.css_val_new');
+
+			function resetNewRow() {
+				propField.text('').removeClass('rowEditable');
+				valField.text('').removeClass('rowEditable');
+			}
+
+			function commitNewProperty() {
+				var prop = propField.text().trim();
+				var val = valField.text().trim();
+				if(!prop || !val) {
+					resetNewRow();
+					return;
+				}
+				self.requestUpdateStyle(prop, val);
+				resetNewRow();
+			}
+
+			propField.on('focus', function() {
+				propField.addClass('rowEditable');
+				self.selectElementContents(propField[0]);
+			});
+
+			valField.on('focus', function() {
+				valField.addClass('rowEditable');
+				self.selectElementContents(valField[0]);
+			});
+
+			propField.on('blur', function() {
+				propField.removeClass('rowEditable');
+			});
+
+			valField.on('blur', function() {
+				valField.removeClass('rowEditable');
+			});
+
+			propField.on('keydown', function(event) {
+				if(event.which === 13) {
+					event.preventDefault();
+					valField.focus();
+					self.selectElementContents(valField[0]);
+				}
+				if(event.which === 186 || event.which === 59) { // ; or :
+					event.preventDefault();
+					valField.focus();
+					self.selectElementContents(valField[0]);
+				}
+				if(event.which === 9 && event.shiftKey) {
+					event.preventDefault();
+					propField.blur();
+				}
+				if(event.which === 27) {
+					event.preventDefault();
+					resetNewRow();
+					propField.blur();
+				}
+			});
+
+			valField.on('keydown', function(event) {
+				if(event.which === 13 || event.which === 186 || event.which === 59) {
+					event.preventDefault();
+					commitNewProperty();
+				}
+				if(event.which === 9) {
+					event.preventDefault();
+					commitNewProperty();
+				}
+				if(event.which === 27) {
+					event.preventDefault();
+					resetNewRow();
+					valField.blur();
+				}
+			});
 		});
 	}
 
@@ -806,10 +1070,7 @@ function DrawDomTree_Console() {
 		var msg = {element_index : this.selectedElementIndex, prop: prop, val: val};
 		var msgText = JSON.stringify(msg);
 		this.remoteConnectionInstance.msgToServer('dom_request_update_style', msgText);
-		// print the css styles
-		this.toggleSelected($(this), false);
 		this.requestGetCSS(this.selectedElementIndex);
-		this.toggleSelected($(this), true);
 	}
 
 	/**
@@ -849,9 +1110,40 @@ function DrawDomTree_Console() {
 	this.escapeHTML = function( string )
 	{
 	    var pre = document.createElement('pre');
-	    var text = document.createTextNode( string );
+	    var text = document.createTextNode(String(string));
 	    pre.appendChild(text);
 	    return pre.innerHTML;
+	}
+
+	this.formatConsoleLogMessage = function(msg) {
+		var text = (msg === null || typeof msg === 'undefined') ? '' : String(msg);
+
+		// Detect level prefix sent by client: [warn], [error], [info], [debug]
+		var levelMatch = text.match(/^\[(warn|error|info|debug)\] /);
+		var level = levelMatch ? levelMatch[1] : 'log';
+		var afterLevel = levelMatch ? text.substring(levelMatch[0].length) : text;
+
+		// Detect eval prefix
+		var isEval = afterLevel.indexOf('[eval] ') === 0;
+		var payload = isEval ? afterLevel.substring(7) : afterLevel;
+
+		var isStructured = payload.indexOf('\n') >= 0 || /^\s*[\[{]/.test(payload);
+		var escapedPayload = this.escapeHTML(payload);
+		var levelClass = level !== 'log' ? ' console-level-' + level : '';
+
+		if(this.prettyConsoleLogs && isStructured) {
+			var evalLabel = isEval ? '<span class="console-log-label">[eval]</span>' : '';
+			var badge = '<span class="console-log-badge console-level-badge-' + level + '">' + level + '</span>';
+			return badge +
+				'<div class="console-log-pretty-wrap' + levelClass + '">' +
+					evalLabel +
+					'<pre class="console-log-pretty">' + escapedPayload + '</pre>' +
+				'</div>';
+		}
+
+		var badge = '<span class="console-log-badge console-level-badge-' + level + '">' + level + '</span> ';
+		var evalTag = isEval ? '<span class="console-log-label">[eval]</span> ' : '';
+		return badge + evalTag + this.escapeHTML(payload);
 	}
 
 	/**

@@ -1,6 +1,53 @@
 
 .DrawDomTree_Selected {
-	border:2px solid red;
-	/* background-color: gray; */
-	box-shadow: 5px 5px 5px #888888;
+	/* Keep a red border and add strong glow for visibility. */
+	border: 2px solid rgba(255, 45, 45, 1) !important;
+	outline: 1px solid rgba(255, 170, 170, 0.95) !important;
+	outline-offset: -2px !important;
+	box-shadow:
+		0 0 0 2px rgba(255, 45, 45, 0.5) !important,
+		0 0 14px rgba(255, 45, 45, 0.85) !important,
+		0 0 30px rgba(255, 80, 80, 0.7) !important,
+		0 0 52px rgba(255, 60, 60, 0.5) !important;
+	background-image: none !important;
+	background: transparent !important;
+	filter: drop-shadow(0 0 8px rgba(255, 45, 45, 0.75)) drop-shadow(0 0 18px rgba(255, 80, 80, 0.55)) !important;
+	border-radius: 4px !important;
+	transition: box-shadow 0.14s ease, outline-color 0.14s ease, filter 0.14s ease !important;
+	animation: FarJS_GlowPulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes FarJS_GlowPulse {
+	from {
+		box-shadow:
+			0 0 0 2px rgba(255, 45, 45, 0.45),
+			0 0 12px rgba(255, 45, 45, 0.7),
+			0 0 24px rgba(255, 70, 70, 0.55);
+	}
+	to {
+		box-shadow:
+			0 0 0 2px rgba(255, 80, 80, 0.7),
+			0 0 20px rgba(255, 45, 45, 0.95),
+			0 0 40px rgba(255, 80, 80, 0.72);
+	}
+}
+
+#FarJS_HighlightOverlay {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	pointer-events: none !important;
+	display: none;
+	z-index: 2147483646;
+	border-radius: 6px;
+	border: 3px solid rgba(255, 45, 45, 1);
+	background: transparent;
+	box-shadow:
+		0 0 0 2px rgba(255, 60, 60, 0.5),
+		0 0 18px rgba(255, 45, 45, 0.95),
+		0 0 34px rgba(255, 60, 60, 0.82),
+		0 0 58px rgba(255, 80, 80, 0.62);
+	animation: FarJS_GlowPulse 1.2s ease-in-out infinite alternate;
 }

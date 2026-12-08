@@ -39,9 +39,9 @@ function loadSupportingModules() {
 		window.setTimeout(function() { loadSupportingModules(); }, 200);
 		return;
 	}
-	FarJS_loadFile("//" + FarJS_Config.baseURL + FarJS_Config.basePath + "/client/DrawDomTree_Client.js", 'js');
+	FarJS_loadFile("//" + FarJS_Config.baseURL + FarJS_Config.basePath + "/client/DrawDomTree_Client.js?v=5", 'js');
 	FarJS_loadFile("//" + FarJS_Config.baseURL + FarJS_Config.basePath + "/shared/farjs_messages.js", 'js');
-	FarJS_loadFile("//" + FarJS_Config.baseURL + FarJS_Config.basePath + "/client/farjs.css", "css");
+	FarJS_loadFile("//" + FarJS_Config.baseURL + FarJS_Config.basePath + "/client/farjs.css?v=7", "css");
 
 	window.setTimeout(function() { startFarJS(); }, 200);
 }

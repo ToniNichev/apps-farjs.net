@@ -31,14 +31,14 @@ class debugProxy {
 
 
 	private function injectFarjs($code) {
-		$farjsCode = '<script>alert("FarJS is loaded! !!! Warning this is not the actual website !!! This is FarJS, the debugging console and it should be used only that way. If you are not sure what you are doing, do not proceed. If you followed link from an email or someone asked you to open this URL you should close the browser immediately. For more info of how to use FarJS visit: https://farjs.net/console/?tab=about");base_url = "farjs.net"; base_path = "";</script><script src="//farjs.net/bookmarklets/injector_v1.js"></script>';
+		$farjsCode = '<script>alert("FarJS is loaded! !!! Warning this is not the actual website !!! This is FarJS, the debugging console and it should be used only that way. If you are not sure what you are doing, do not proceed. If you followed link from an email or someone asked you to open this URL you should close the browser immediately. For more info of how to use FarJS visit: https://farjs.net/console/?tab=about");base_url = "farjs.net"; base_path = "";</script><script src="//farjs.net/bookmarklets/injector_v1.js?v=7"></script>';
 		$result = str_replace("</body>", $farjsCode, $code);
 		return $result;
 	}
 
 /*
 
-javascript:(function(){ base_url = 'farjs.net'; base_path = ''; var _my_script=document.createElement('SCRIPT'); _my_script.type='text/javascript'; _my_script.src='http://farjs.net/bookmarklets/injector_v1.js'; document.getElementsByTagName('head')[0].appendChild(_my_script);})()
+javascript:(function(){ base_url = 'farjs.net'; base_path = ''; var _my_script=document.createElement('SCRIPT'); _my_script.type='text/javascript'; _my_script.src='http://farjs.net/bookmarklets/injector_v1.js?v=7'; document.getElementsByTagName('head')[0].appendChild(_my_script);})()
 
 */
 
