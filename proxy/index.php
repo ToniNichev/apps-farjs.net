@@ -292,7 +292,7 @@ else {
 </style>
 <link href="../shared/sdt-palettes.css?v=1" rel="stylesheet" />
 <link href="../shared/sdt-chrome.css?v=1" rel="stylesheet" />
-<link href="../shared/sdt-site.css?v=1" rel="stylesheet" />
+<link href="../shared/sdt-site.css?v=2" rel="stylesheet" />
 </head>
 
 <body>

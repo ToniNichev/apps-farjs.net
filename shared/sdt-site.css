@@ -33,7 +33,6 @@
 }
 
 /* ── Page shell: header / scrolling content / footer, like SwissDev ── */
-html { font-size: 15px; }
 body {
   display: flex;
   flex-direction: column;
@@ -221,6 +220,93 @@ body {
   color: var(--err-color);
   background: color-mix(in srgb, var(--err-color) 8%, transparent);
   border-color: color-mix(in srgb, var(--err-color) 28%, transparent);
+}
+
+/* ============================================================
+   Typography — SwissDev.tools' type scale (shared.css, home.css,
+   extension.css): Inter, 13px body, plain bold headings, 15px lead,
+   12px uppercase section labels, 14px card titles, 12.5px descriptions.
+   ============================================================ */
+body { font-family: var(--ui-font); font-size: 13px; line-height: 1.5; }
+
+/* Hero (SwissDev .home_hero) */
+.hero-title {
+  font-family: var(--ui-font);
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.gradient-text {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+.hero-subtitle { font-size: 15px; line-height: 1.6; color: var(--text-sub); }
+.logo-name { font-family: var(--ui-font); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+.logo-version { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+.server-status { font-size: 12.5px; font-weight: 500; }
+.server-status code { font-family: var(--code-font); font-size: 11.5px; }
+.pill { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; }
+
+/* Section labels (SwissDev .home_group h2 / .ext_card h2) */
+.bm-steps__title,
+.bm-or,
+.divider {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Cards (SwissDev .home_card) */
+.action-card__body h3 { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.action-card__body p  { font-size: 12.5px; line-height: 1.5; }
+
+/* Card headings (SwissDev .ext_hero h1) and body copy (.ext_card p) */
+.panel-title,
+.proxy-card__title,
+.bm-card__title {
+  font-family: var(--ui-font);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.panel-desc,
+.proxy-card__subtitle,
+.bm-card__subtitle,
+.step__text { font-size: 13.5px; line-height: 1.6; color: var(--text-sub); }
+.step__text strong,
+.proxy-card__subtitle strong,
+.console-hint__text strong { color: var(--text); font-weight: 600; }
+.step__num { font-size: 12px; font-weight: 700; }
+.console-hint__text,
+.msg-banner,
+.bm-code-label { font-size: 13px; line-height: 1.6; }
+.bm-code-label { font-weight: 600; color: var(--text); }
+.bm-code-note { font-size: 12px; line-height: 1.6; color: var(--text-dim); }
+.panel-step { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+
+/* Inline code and code boxes */
+.step__text code, .bm-card code { font-size: 11.5px; padding: 1px 5px; }
+.url-input, #txt, #bm_code_txt { font-family: var(--code-font); font-size: 12px; line-height: 1.55; }
+
+/* Buttons: 13px primary (.home_btn), 11-12px secondary (.action_btn) */
+.go-btn, .bookmarklet-drag-btn, .bm-drag-btn { font-family: var(--ui-font); font-size: 13px; font-weight: 600; }
+.drag-hint, .bm-drag-hint { font-size: 10.5px; font-weight: 600; }
+.copy-btn, #bm_copy_btn, .console-link { font-family: var(--ui-font); font-size: 12px; font-weight: 600; }
+.back-btn { font-family: var(--ui-font); font-size: 11px; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .hero-title { font-size: 26px; }
+  .panel-step { font-size: 10.5px; }
+  #txt { font-size: 11px; }
 }
 
 /* Old in-page footer is replaced by the SwissDev #bottom bar */
