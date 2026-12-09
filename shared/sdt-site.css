@@ -221,6 +221,9 @@ body {
   background: color-mix(in srgb, var(--err-color) 8%, transparent);
   border-color: color-mix(in srgb, var(--err-color) 28%, transparent);
 }
+.msg-banner { align-items: flex-start; line-height: 1.5; }
+.msg-banner svg { margin-top: 2px; }
+.msg-banner a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ============================================================
    Typography — SwissDev.tools' type scale (shared.css, home.css,

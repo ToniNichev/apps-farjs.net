@@ -141,10 +141,20 @@ function handleProxyRoute(request, response) {
 
         var msgBanner = '';
         if (farjsMsg) {
+            var msgHtml;
+            if (farjsMsg === 'spa') {
+                // Fixed message, so the query string never carries HTML.
+                var spaHost = queryParams.farjs_host ? escapeHtml(queryParams.farjs_host) : 'This site';
+                msgHtml = '<span><strong>' + spaHost + '</strong> is a Next.js app, and those can\'t run through the proxy: ' +
+                    'it would load its code and pages from farjs.net and bounce back here. ' +
+                    'Use the <a href="/bookmarklets/">FarJS bookmarklet</a> on the real site instead.</span>';
+            } else {
+                msgHtml = escapeHtml(farjsMsg);
+            }
             msgBanner = '<div class="msg-banner">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
                 '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
-                escapeHtml(farjsMsg) + '</div>';
+                msgHtml + '</div>';
         }
 
         var templatePath = path.join(STATIC_ROOT, 'proxy', 'index.html');
@@ -159,6 +169,12 @@ function handleProxyRoute(request, response) {
             response.end(html);
         });
     }
+}
+
+function isNextJsPage(html) {
+    return /["'(]\/_next\/static\//.test(html) ||
+        /id=["']__NEXT_DATA__["']/.test(html) ||
+        /self\.__next_f/.test(html);
 }
 
 function doProxyUrl(targetUrl, response, redirectCount) {
@@ -215,6 +231,17 @@ function doProxyUrl(targetUrl, response, redirectCount) {
         res.on('end', function() {
             var code = Buffer.concat(chunks).toString('utf8');
             var baseUrl = parsed.protocol + '//' + parsed.host;
+
+            // Next.js apps load chunks, API calls and page data from paths
+            // starting with "/", which hit farjs.net. When farjs.net answers
+            // with its own HTML, Next.js does a full page load of that URL
+            // and the visitor lands back on a farjs.net page. Send them back
+            // to Quick Start with a message instead.
+            if (isNextJsPage(code)) {
+                response.writeHead(302, { 'Location': '/proxy/?farjs_msg=spa&farjs_host=' + encodeURIComponent(parsed.hostname) });
+                response.end();
+                return;
+            }
 
             // Rewrite relative script src to absolute
             code = code.replace(/<script(\s+[^>]*\s+|\s+)src=(['"])(?!https?:|\/\/)(.*?)\2/gi,
