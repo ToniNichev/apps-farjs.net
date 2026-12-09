@@ -141,16 +141,7 @@ function handleProxyRoute(request, response) {
 
         var msgBanner = '';
         if (farjsMsg) {
-            var msgHtml;
-            if (farjsMsg === 'spa') {
-                // Fixed message, so the query string never carries HTML.
-                var spaHost = queryParams.farjs_host ? escapeHtml(queryParams.farjs_host) : 'This site';
-                msgHtml = '<span><strong>' + spaHost + '</strong> is a Next.js app, and those can\'t run through the proxy: ' +
-                    'it would load its code and pages from farjs.net and bounce back here. ' +
-                    'Use the <a href="/bookmarklets/">FarJS bookmarklet</a> on the real site instead.</span>';
-            } else {
-                msgHtml = escapeHtml(farjsMsg);
-            }
+            var msgHtml = escapeHtml(farjsMsg);
             msgBanner = '<div class="msg-banner">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
                 '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
@@ -235,29 +226,43 @@ function doProxyUrl(targetUrl, response, redirectCount) {
             // Next.js apps load chunks, API calls and page data from paths
             // starting with "/", which hit farjs.net. When farjs.net answers
             // with its own HTML, Next.js does a full page load of that URL
-            // and the visitor lands back on a farjs.net page. Send them back
-            // to Quick Start with a message instead.
-            if (isNextJsPage(code)) {
-                response.writeHead(302, { 'Location': '/proxy/?farjs_msg=spa&farjs_host=' + encodeURIComponent(parsed.hostname) });
-                response.end();
-                return;
+            // and the visitor lands back on a farjs.net page. Serve those as
+            // a snapshot instead: the server-rendered HTML with the page's
+            // own scripts removed, and a <base> so images, CSS and links
+            // resolve against the real site.
+            var snapshot = isNextJsPage(code);
+            if (snapshot) {
+                code = code.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+                code = code.replace(/<link\b[^>]*\bas=["']?script["']?[^>]*>/gi, '');
+                code = code.replace(/<link\b[^>]*\brel=["']?modulepreload["']?[^>]*>/gi, '');
+                code = code.replace(/<base\b[^>]*>/gi, '');
+                code = code.replace(/<head\b[^>]*>/i, function(m) {
+                    return m + '<base href="' + escapeHtml(baseUrl + '/') + '">';
+                });
             }
 
             // Rewrite relative script src to absolute
             code = code.replace(/<script(\s+[^>]*\s+|\s+)src=(['"])(?!https?:|\/\/)(.*?)\2/gi,
                 function(m, attrs, q, relPath) {
-                    return '<script' + attrs + 'src=' + q + baseUrl + '/' + relPath + q;
+                    return '<script' + attrs + 'src=' + q + baseUrl + (relPath.charAt(0) === '/' ? '' : '/') + relPath + q;
                 });
 
             // Rewrite relative link href to absolute
             code = code.replace(/<link(\s+[^>]*\s+|\s+)href=(['"])(?!https?:|\/\/)(.*?)\2/gi,
                 function(m, attrs, q, relPath) {
-                    return '<link' + attrs + 'href=' + q + baseUrl + '/' + relPath + q;
+                    return '<link' + attrs + 'href=' + q + baseUrl + (relPath.charAt(0) === '/' ? '' : '/') + relPath + q;
                 });
 
             // Inject FarJS before </body>
+            var snapshotNote = snapshot
+                ? 'SNAPSHOT MODE: this site is a Next.js app, so its own scripts were removed ' +
+                  'and you are seeing the server-rendered HTML only. Menus, logins and anything ' +
+                  'loaded by the site\'s JavaScript will not work here. Use the FarJS bookmarklet ' +
+                  'on the real site to debug the live app. '
+                : '';
             var farjsCode = '<script>' +
                 'alert("FarJS is loaded! !!! Warning this is not the actual website !!! ' +
+                snapshotNote +
                 'This is FarJS, the debugging console and it should be used only that way. ' +
                 'If you are not sure what you are doing, do not proceed. ' +
                 'If you followed link from an email or someone asked you to open this URL ' +
