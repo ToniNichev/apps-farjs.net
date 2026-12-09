@@ -81,7 +81,7 @@
 				eventsTypeEnabled[eventsKnownTypes[et]] = true;
 			}
 
-			var docsZoom = 1.1;
+			var docsZoom = 1;
 			var docsZoomStep = 0.1;
 			var docsZoomMin = 0.9;
 			var docsZoomMax = 1.8;
@@ -93,7 +93,7 @@
 			function setDocsZoom(value, persist) {
 				var parsed = parseFloat(value);
 				if(isNaN(parsed)) {
-					parsed = 1.1;
+					parsed = 1;
 				}
 				docsZoom = clamp(Math.round(parsed * 100) / 100, docsZoomMin, docsZoomMax);
 				$('#about_pannel').css('zoom', docsZoom);
@@ -116,7 +116,7 @@
 					setDocsZoom(stored, false);
 				}
 				else {
-					setDocsZoom(1.1, false);
+					setDocsZoom(1, false);
 				}
 
 				$('#docs_zoom_in').on('click', function() {
@@ -128,7 +128,7 @@
 				});
 
 				$('#docs_zoom_reset').on('click', function() {
-					setDocsZoom(1.1, true);
+					setDocsZoom(1, true);
 				});
 			}
 

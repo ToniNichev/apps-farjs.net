@@ -190,3 +190,44 @@ a.tooltip span,
   background: color-mix(in srgb, var(--err-color) 8%, transparent);
   border-color: color-mix(in srgb, var(--err-color) 30%, transparent);
 }
+
+/* ─── Docs panel typography — SwissDev.tools' type scale ───────────────
+   Same scale as shared/sdt-site.css and SwissDev's .tool_about_body:
+   13px body, 15px/1.6 lead, 12px uppercase dim section labels,
+   code in --code-font tinted --tok-anchor. */
+.docs-content { font-family: var(--ui-font); font-size: 13px; line-height: 1.6; color: var(--text-sub); }
+
+.docs-header__title { font-size: clamp(22px, 3vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: var(--text); }
+.docs-header__sub   { font-size: 15px; line-height: 1.6; color: var(--text-sub); }
+
+.docs-section__title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+.docs-section__lead  { font-size: 13.5px; line-height: 1.6; color: var(--text-sub); }
+
+.docs-method__body, .docs-step__body, .docs-ol li, .docs-shortcut__desc { font-size: 13px; line-height: 1.6; color: var(--text-sub); }
+.docs-method__body strong, .docs-step__body strong, .docs-ol li strong { font-weight: 600; color: var(--text); }
+.docs-note { font-size: 12px; color: var(--text-dim); }
+
+.docs-method__badge, .docs-step__num { font-size: 12px; font-weight: 600; }
+.docs-ol li::before { font-size: 11px; font-weight: 600; }
+
+.docs-tab-card strong { font-size: 14px; font-weight: 600; }
+.docs-tab-card p      { font-size: 12.5px; line-height: 1.55; color: var(--text-sub); }
+
+.docs-faq-item summary { font-size: 13px; font-weight: 600; }
+.docs-faq-item p       { font-size: 13px; line-height: 1.6; color: var(--text-sub); }
+
+.docs-content a { color: var(--accent); }
+.docs-content a:hover { color: var(--accent-pop); }
+
+.docs-code-block { font-family: var(--code-font); font-size: 12px; line-height: 1.8; color: var(--tok-anchor); background: var(--bg-input); border-color: var(--border); }
+.docs-faq-item p code, .docs-step__body code, .docs-method__body code, .docs-section__lead code {
+  font-family: var(--code-font); font-size: 12px; color: var(--tok-anchor);
+  background: rgba(128,128,128,0.12); border: none; border-radius: 3px; padding: 0 4px;
+}
+.docs-content kbd { font-family: var(--code-font); font-size: 11px; }
+
+.docs-badge  { font-size: 11px; font-weight: 600; }
+.docs-footer { font-size: 12px; color: var(--text-dim); }
+.docs-zoom-btn   { font-size: 11px; font-weight: 600; }
+.docs-zoom-value { font-family: var(--code-font); font-size: 11px; color: var(--text-dim); }
+.docs-code-block code { background: none; padding: 0; border-radius: 0; color: inherit; }

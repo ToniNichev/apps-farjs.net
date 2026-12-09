@@ -535,7 +535,7 @@ kbd {
   overflow: auto;
   position: absolute;
   top: 0; bottom: 0; left: 0; right: 0;
-  zoom: 1.1;
+  zoom: 1;
 }
 
 .docs-content {
